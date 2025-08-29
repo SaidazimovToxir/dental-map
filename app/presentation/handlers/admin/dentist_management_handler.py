@@ -1,5 +1,6 @@
 from telebot import types
 from app.config.database import get_db_session
+from app.core.utils.decorators import require_admin_permission
 from app.presentation.handlers.admin.auth_handler import AdminAuthHandler
 from app.presentation.keyboards.admin.main_keyboard import AdminMainKeyboard
 from app.presentation.texts.uzbek.admin_texts import AdminTextsUz
@@ -14,7 +15,7 @@ class DentistManagementHandler(AdminAuthHandler):
         self.admin_keyboard = AdminMainKeyboard()
         self.texts = AdminTextsUz()
 
-    @AdminAuthHandler.require_admin_permission('manage_dentists')
+    @require_admin_permission('manage_dentists')
     def handle_dentist_management(self, message: types.Message):
         """Handle dentist management menu"""
         try:
@@ -31,7 +32,7 @@ class DentistManagementHandler(AdminAuthHandler):
         except Exception as e:
             self.handle_error(e, message.from_user.id, "dentist_management")
 
-    @AdminAuthHandler.require_admin_permission('manage_dentists')
+    @require_admin_permission('manage_dentists')
     def handle_pending_dentists(self, call: types.CallbackQuery):
         """Handle pending dentists view"""
         try:
@@ -61,7 +62,7 @@ class DentistManagementHandler(AdminAuthHandler):
         except Exception as e:
             self.handle_error(e, call.from_user.id, "pending_dentists")
 
-    @AdminAuthHandler.require_admin_permission('manage_dentists')
+    @require_admin_permission('manage_dentists')
     def handle_approved_dentists(self, call: types.CallbackQuery):
         """Handle approved dentists view"""
         try:
@@ -79,7 +80,7 @@ class DentistManagementHandler(AdminAuthHandler):
         except Exception as e:
             self.handle_error(e, call.from_user.id, "approved_dentists")
 
-    @AdminAuthHandler.require_admin_permission('manage_dentists')
+    @require_admin_permission('manage_dentists')
     def handle_view_dentist(self, call: types.CallbackQuery):
         """Handle view specific dentist"""
         try:
@@ -115,7 +116,7 @@ class DentistManagementHandler(AdminAuthHandler):
         except Exception as e:
             self.handle_error(e, call.from_user.id, "view_dentist")
 
-    @AdminAuthHandler.require_admin_permission('manage_dentists')
+    @require_admin_permission('manage_dentists')
     def handle_approve_dentist(self, call: types.CallbackQuery):
         """Handle dentist approval"""
         try:
@@ -155,7 +156,7 @@ class DentistManagementHandler(AdminAuthHandler):
         except Exception as e:
             self.handle_error(e, call.from_user.id, "approve_dentist")
 
-    @AdminAuthHandler.require_admin_permission('manage_dentists')
+    @require_admin_permission('manage_dentists')
     def handle_reject_dentist(self, call: types.CallbackQuery):
         """Handle dentist rejection"""
         try:
@@ -225,7 +226,7 @@ class DentistManagementHandler(AdminAuthHandler):
         except Exception as e:
             self.handle_error(e, message.from_user.id, "rejection_reason")
 
-    @AdminAuthHandler.require_admin_permission('view_statistics')
+    @require_admin_permission('view_statistics')
     def handle_dentist_statistics(self, call: types.CallbackQuery):
         """Handle dentist statistics"""
         try:

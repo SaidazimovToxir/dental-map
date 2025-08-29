@@ -1,7 +1,7 @@
 """
 Admin model
 """
-from sqlalchemy import Column, String, Integer, Boolean, DateTime, Text, JSON
+from sqlalchemy import Column, String, Integer, Boolean, DateTime, Text, JSON, BigInteger
 from sqlalchemy.orm import relationship
 from .base import BaseModel
 from datetime import datetime
@@ -22,7 +22,7 @@ class Admin(BaseModel):
     
     # Telegram ma'lumotlari
     telegram_id = Column(
-        Integer, 
+        BigInteger, 
         unique=True, 
         nullable=False, 
         index=True,

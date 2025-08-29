@@ -1,174 +1,158 @@
 from telebot import types
 from datetime import datetime, timedelta
-from typing import List
-from app.core.utils.constants import CallbackPrefix, Emojis
+from app.core.utils.constants import Emojis
+from app.presentation.keyboards.base_keyboard import BaseKeyboard
+from app.core.models.appointment import AppointmentStatusEnum
 
-class AppointmentKeyboard:
-    def get_date_selection_keyboard(self, dentist_id: int, language: str = 'uz') -> types.InlineKeyboardMarkup:
-        """Get date selection keyboard for next 7 days"""
-        keyboard = types.InlineKeyboardMarkup(row_width=2)
+
+class AppointmentKeyboard(BaseKeyboard):
+    def __init__(self):
+        super().__init__()
+
+    def get_appointment_booking_keyboard(self, dentist_id: int, language: str = 'uz') -> types.InlineKeyboardMarkup:
+        """Get appointment booking start keyboard"""
+        keyboard = types.InlineKeyboardMarkup()
         
-        # Generate next 7 days (excluding Sundays)
-        dates = []
-        current_date = datetime.now().date()
-        days_added = 0
-        
-        for i in range(14):  # Check 14 days to find 7 working days
-            check_date = current_date + timedelta(days=i+1)
-            # Skip Sundays (weekday 6)
-            if check_date.weekday() != 6:
-                dates.append(check_date)
-                days_added += 1
-                if days_added >= 7:
-                    break
-        
-        # Create date buttons
-        buttons = []
-        for date in dates:
-            if language == 'uz':
-                weekdays = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya']
-                day_text = f"{weekdays[date.weekday()]} {date.strftime('%d.%m')}"
-            else:
-                weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
-                day_text = f"{weekdays[date.weekday()]} {date.strftime('%d.%m')}"
-            
-            btn = types.InlineKeyboardButton(
-                day_text,
-                callback_data=f"date_{date.strftime('%Y%m%d')}"
+        if language == 'uz':
+            book_btn = types.InlineKeyboardButton(
+                f"{Emojis.APPOINTMENT} Vaqt tanlash",
+                callback_data=f"select_date_{dentist_id}"
             )
-            buttons.append(btn)
+            back_btn = types.InlineKeyboardButton(
+                "🔙 Orqaga",
+                callback_data=f"view_dentist_{dentist_id}"
+            )
+        else:
+            book_btn = types.InlineKeyboardButton(
+                f"{Emojis.APPOINTMENT} Выбрать время",
+                callback_data=f"select_date_{dentist_id}"
+            )
+            back_btn = types.InlineKeyboardButton(
+                "🔙 Назад",
+                callback_data=f"view_dentist_{dentist_id}"
+            )
         
-        # Add buttons in rows of 2
-        for i in range(0, len(buttons), 2):
-            row = buttons[i:i+2]
-            keyboard.row(*row)
-        
-        # Back button
-        back_text = "🔙 Orqaga" if language == 'uz' else "🔙 Назад"
-        back_btn = types.InlineKeyboardButton(back_text, callback_data="back_to_search")
+        keyboard.add(book_btn)
         keyboard.add(back_btn)
         
         return keyboard
 
-    def get_time_selection_keyboard(self, available_slots: List[datetime], dentist_id: int, 
-                                  date_str: str, language: str = 'uz') -> types.InlineKeyboardMarkup:
-        """Get time selection keyboard"""
-        keyboard = types.InlineKeyboardMarkup(row_width=3)
+    def get_date_selection_keyboard(self, dentist_id: int, available_dates: list, 
+                                   language: str = 'uz') -> types.InlineKeyboardMarkup:
+        """Get date selection keyboard"""
+        keyboard = types.InlineKeyboardMarkup(row_width=2)
         
-        buttons = []
-        for slot in available_slots:
-            time_str = slot.strftime('%H:%M')
-            callback_data = f"time_{slot.strftime('%H%M')}"
-            
-            btn = types.InlineKeyboardButton(
-                time_str,
-                callback_data=callback_data
-            )
-            buttons.append(btn)
+        # Generate next 14 days
+        today = datetime.now().date()
+        dates = []
         
-        # Add buttons in rows of 3
-        for i in range(0, len(buttons), 3):
-            row = buttons[i:i+3]
-            keyboard.row(*row)
+        for i in range(14):
+            date = today + timedelta(days=i)
+            if date.isoformat() in available_dates:
+                if language == 'uz':
+                    weekdays = ['Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan', 'Yak']
+                    months = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek']
+                    date_text = f"{weekdays[date.weekday()]}, {date.day} {months[date.month-1]}"
+                else:
+                    weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+                    months = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек']
+                    date_text = f"{weekdays[date.weekday()]}, {date.day} {months[date.month-1]}"
+                
+                btn = types.InlineKeyboardButton(
+                    date_text,
+                    callback_data=f"date_{dentist_id}_{date.isoformat()}"
+                )
+                dates.append(btn)
         
-        # Back to date selection
-        back_text = "🔙 Boshqa kun tanlash" if language == 'uz' else "🔙 Выбрать другой день"
+        # Add buttons in pairs
+        for i in range(0, len(dates), 2):
+            if i + 1 < len(dates):
+                keyboard.row(dates[i], dates[i + 1])
+            else:
+                keyboard.row(dates[i])
+        
+        # Back button
+        back_text = "🔙 Orqaga" if language == 'uz' else "🔙 Назад"
         back_btn = types.InlineKeyboardButton(
-            back_text, 
-            callback_data=f"back_to_dates_{dentist_id}"
+            back_text,
+            callback_data=f"view_dentist_{dentist_id}"
         )
         keyboard.add(back_btn)
         
         return keyboard
 
-    def get_confirmation_keyboard(self, language: str = 'uz') -> types.InlineKeyboardMarkup:
+    def get_time_selection_keyboard(self, dentist_id: int, selected_date: str, 
+                                   available_times: list, language: str = 'uz') -> types.InlineKeyboardMarkup:
+        """Get time selection keyboard"""
+        keyboard = types.InlineKeyboardMarkup(row_width=3)
+        
+        time_buttons = []
+        for time_slot in available_times:
+            btn = types.InlineKeyboardButton(
+                time_slot,
+                callback_data=f"time_{dentist_id}_{selected_date}_{time_slot}"
+            )
+            time_buttons.append(btn)
+        
+        # Add time buttons in rows of 3
+        for i in range(0, len(time_buttons), 3):
+            row_buttons = time_buttons[i:i+3]
+            keyboard.row(*row_buttons)
+        
+        # Back to date selection
+        back_text = "🔙 Sanaga qaytish" if language == 'uz' else "🔙 К датам"
+        back_btn = types.InlineKeyboardButton(
+            back_text,
+            callback_data=f"select_date_{dentist_id}"
+        )
+        keyboard.add(back_btn)
+        
+        return keyboard
+
+    def get_appointment_confirmation_keyboard(self, dentist_id: int, selected_date: str, 
+                                            selected_time: str, language: str = 'uz') -> types.InlineKeyboardMarkup:
         """Get appointment confirmation keyboard"""
         keyboard = types.InlineKeyboardMarkup(row_width=2)
         
         if language == 'uz':
             confirm_btn = types.InlineKeyboardButton(
-                f"{Emojis.SUCCESS} Tasdiqlash",
-                callback_data="confirm_appointment"
+                f"{Emojis.CONFIRMED} Tasdiqlash",
+                callback_data=f"confirm_appointment_{dentist_id}_{selected_date}_{selected_time}"
+            )
+            change_btn = types.InlineKeyboardButton(
+                "🔄 Vaqtni o'zgartirish",
+                callback_data=f"select_date_{dentist_id}"
             )
             cancel_btn = types.InlineKeyboardButton(
                 f"{Emojis.CANCELLED} Bekor qilish",
-                callback_data="cancel_appointment"
+                callback_data=f"view_dentist_{dentist_id}"
             )
         else:
             confirm_btn = types.InlineKeyboardButton(
-                f"{Emojis.SUCCESS} Подтвердить",
-                callback_data="confirm_appointment"
+                f"{Emojis.CONFIRMED} Подтвердить",
+                callback_data=f"confirm_appointment_{dentist_id}_{selected_date}_{selected_time}"
+            )
+            change_btn = types.InlineKeyboardButton(
+                "🔄 Изменить время",
+                callback_data=f"select_date_{dentist_id}"
             )
             cancel_btn = types.InlineKeyboardButton(
                 f"{Emojis.CANCELLED} Отменить",
-                callback_data="cancel_appointment"
+                callback_data=f"view_dentist_{dentist_id}"
             )
         
-        keyboard.add(confirm_btn, cancel_btn)
-        return keyboard
-
-    def get_skip_complaint_keyboard(self, language: str = 'uz') -> types.InlineKeyboardMarkup:
-        """Get keyboard to skip complaint"""
-        keyboard = types.InlineKeyboardMarkup()
-        
-        if language == 'uz':
-            skip_btn = types.InlineKeyboardButton(
-                "⏭ O'tkazib yuborish",
-                callback_data="skip_complaint"
-            )
-        else:
-            skip_btn = types.InlineKeyboardButton(
-                "⏭ Пропустить",
-                callback_data="skip_complaint"
-            )
-        
-        keyboard.add(skip_btn)
-        return keyboard
-
-    def get_appointment_actions_keyboard(self, appointment_id: int, language: str = 'uz') -> types.InlineKeyboardMarkup:
-        """Get keyboard with appointment actions"""
-        keyboard = types.InlineKeyboardMarkup(row_width=2)
-        
-        if language == 'uz':
-            view_btn = types.InlineKeyboardButton(
-                f"{Emojis.INFO} Ko'rish",
-                callback_data=f"view_appointment_{appointment_id}"
-            )
-            appointments_btn = types.InlineKeyboardButton(
-                f"{Emojis.APPOINTMENT} Qabullarim",
-                callback_data="my_appointments"
-            )
-        else:
-            view_btn = types.InlineKeyboardButton(
-                f"{Emojis.INFO} Посмотреть",
-                callback_data=f"view_appointment_{appointment_id}"
-            )
-            appointments_btn = types.InlineKeyboardButton(
-                f"{Emojis.APPOINTMENT} Мои записи",
-                callback_data="my_appointments"
-            )
-        
-        keyboard.add(view_btn)
-        keyboard.add(appointments_btn)
+        keyboard.add(confirm_btn)
+        keyboard.add(change_btn, cancel_btn)
         
         return keyboard
 
     def get_my_appointments_keyboard(self, appointments: list, language: str = 'uz') -> types.InlineKeyboardMarkup:
-        """Get keyboard for user's appointments"""
+        """Get my appointments list keyboard"""
         keyboard = types.InlineKeyboardMarkup(row_width=1)
         
-        for appointment in appointments:
-            # Format appointment info for button
-            date_str = appointment.appointment_date.strftime('%d.%m %H:%M')
-            btn_text = f"📅 {date_str} - Dr. {appointment.dentist.full_name}"
-            
-            # Add status emoji
-            if appointment.status.value == 'pending':
-                btn_text = f"{Emojis.PENDING} " + btn_text
-            elif appointment.status.value == 'confirmed':
-                btn_text = f"{Emojis.CONFIRMED} " + btn_text
-            elif appointment.status.value == 'completed':
-                btn_text = f"{Emojis.COMPLETED} " + btn_text
+        for appointment in appointments[:10]:  # Show max 10 appointments
+            status_emoji = self._get_status_emoji(appointment.status)
+            btn_text = f"{status_emoji} Dr. {appointment.dentist.full_name} - {appointment.appointment_date.strftime('%d.%m.%Y %H:%M')}"
             
             btn = types.InlineKeyboardButton(
                 btn_text,
@@ -176,77 +160,102 @@ class AppointmentKeyboard:
             )
             keyboard.add(btn)
         
-        # Add new appointment button
+        # Actions
         if language == 'uz':
             new_btn = types.InlineKeyboardButton(
-                f"{Emojis.SEARCH} Yangi qabul",
-                callback_data="new_search"
+                f"➕ Yangi qabul",
+                callback_data="dentist_search"
+            )
+            history_btn = types.InlineKeyboardButton(
+                "📋 Tarix",
+                callback_data="appointment_history"
             )
         else:
             new_btn = types.InlineKeyboardButton(
-                f"{Emojis.SEARCH} Новая запись",
-                callback_data="new_search"
+                f"➕ Новая запись",
+                callback_data="dentist_search"
+            )
+            history_btn = types.InlineKeyboardButton(
+                "📋 История",
+                callback_data="appointment_history"
             )
         
-        keyboard.add(new_btn)
+        keyboard.add(new_btn, history_btn)
+        
         return keyboard
 
-    def get_appointment_detail_keyboard(self, appointment_id: int, can_cancel: bool, 
-                                      can_review: bool, language: str = 'uz') -> types.InlineKeyboardMarkup:
-        """Get keyboard for appointment details"""
-        keyboard = types.InlineKeyboardMarkup(row_width=2)
+    def get_appointment_details_keyboard(self, appointment_id: int, status: AppointmentStatusEnum, 
+                                       language: str = 'uz') -> types.InlineKeyboardMarkup:
+        """Get appointment details keyboard"""
+        keyboard = types.InlineKeyboardMarkup()
         
-        buttons = []
-        
-        if can_cancel:
+        # Actions based on status
+        if status in [AppointmentStatusEnum.PENDING, AppointmentStatusEnum.CONFIRMED]:
             if language == 'uz':
                 cancel_btn = types.InlineKeyboardButton(
                     f"{Emojis.CANCELLED} Bekor qilish",
-                    callback_data=f"{CallbackPrefix.APPOINTMENT_CANCEL}{appointment_id}"
+                    callback_data=f"cancel_appointment_{appointment_id}"
+                )
+                reschedule_btn = types.InlineKeyboardButton(
+                    "🔄 Vaqtni o'zgartirish",
+                    callback_data=f"reschedule_appointment_{appointment_id}"
                 )
             else:
                 cancel_btn = types.InlineKeyboardButton(
                     f"{Emojis.CANCELLED} Отменить",
-                    callback_data=f"{CallbackPrefix.APPOINTMENT_CANCEL}{appointment_id}"
+                    callback_data=f"cancel_appointment_{appointment_id}"
                 )
-            buttons.append(cancel_btn)
+                reschedule_btn = types.InlineKeyboardButton(
+                    "🔄 Перенести",
+                    callback_data=f"reschedule_appointment_{appointment_id}"
+                )
+            
+            keyboard.add(cancel_btn, reschedule_btn)
         
-        if can_review:
+        elif status == AppointmentStatusEnum.COMPLETED:
             if language == 'uz':
                 review_btn = types.InlineKeyboardButton(
-                    f"{Emojis.REVIEW} Sharh qoldirish",
-                    callback_data=f"{CallbackPrefix.REVIEW_RATE}{appointment_id}"
+                    f"{Emojis.REVIEW} Baholash",
+                    callback_data=f"rate_appointment_{appointment_id}"
                 )
             else:
                 review_btn = types.InlineKeyboardButton(
-                    f"{Emojis.REVIEW} Оставить отзыв",
-                    callback_data=f"{CallbackPrefix.REVIEW_RATE}{appointment_id}"
+                    f"{Emojis.REVIEW} Оценить",
+                    callback_data=f"rate_appointment_{appointment_id}"
                 )
-            buttons.append(review_btn)
+            keyboard.add(review_btn)
         
-        # Add buttons to keyboard
-        if len(buttons) == 1:
-            keyboard.add(buttons[0])
-        elif len(buttons) == 2:
-            keyboard.add(buttons[0], buttons[1])
-        
-        # Back button
-        if language == 'uz':
-            back_btn = types.InlineKeyboardButton(
-                "🔙 Qabullarim",
-                callback_data="my_appointments"
-            )
-        else:
-            back_btn = types.InlineKeyboardButton(
-                "🔙 Мои записи",
-                callback_data="my_appointments"
-            )
-        
+        # Back to appointments
+        back_text = "🔙 Qabullarimga" if language == 'uz' else "🔙 К записям"
+        back_btn = types.InlineKeyboardButton(
+            back_text,
+            callback_data="my_appointments"
+        )
         keyboard.add(back_btn)
+        
         return keyboard
 
-    def get_cancel_confirmation_keyboard(self, appointment_id: int, language: str = 'uz') -> types.InlineKeyboardMarkup:
-        """Get keyboard for cancel confirmation"""
+    def get_appointment_actions_keyboard(self, appointments_count: int, language: str = 'uz') -> types.InlineKeyboardMarkup:
+        """Get appointment actions keyboard when no appointments"""
+        keyboard = types.InlineKeyboardMarkup()
+        
+        if language == 'uz':
+            search_btn = types.InlineKeyboardButton(
+                f"{Emojis.SEARCH} Stomatolog qidirish",
+                callback_data="dentist_search"
+            )
+        else:
+            search_btn = types.InlineKeyboardButton(
+                f"{Emojis.SEARCH} Найти стоматолога",
+                callback_data="dentist_search"
+            )
+        
+        keyboard.add(search_btn)
+        
+        return keyboard
+
+    def get_cancellation_confirmation_keyboard(self, appointment_id: int, language: str = 'uz') -> types.InlineKeyboardMarkup:
+        """Get appointment cancellation confirmation keyboard"""
         keyboard = types.InlineKeyboardMarkup(row_width=2)
         
         if language == 'uz':
@@ -255,7 +264,7 @@ class AppointmentKeyboard:
                 callback_data=f"confirm_cancel_{appointment_id}"
             )
             back_btn = types.InlineKeyboardButton(
-                f"{Emojis.CANCELLED} Yo'q",
+                "🔙 Orqaga",
                 callback_data=f"view_appointment_{appointment_id}"
             )
         else:
@@ -264,40 +273,21 @@ class AppointmentKeyboard:
                 callback_data=f"confirm_cancel_{appointment_id}"
             )
             back_btn = types.InlineKeyboardButton(
-                f"{Emojis.CANCELLED} Нет",
-                callback_data=f"view_appointment_{appointment_id}"
-            )
-        
-        keyboard.add(confirm_btn, back_btn)
-        return keyboard
-
-    def get_rating_keyboard(self, appointment_id: int, language: str = 'uz') -> types.InlineKeyboardMarkup:
-        """Get rating keyboard (1-5 stars)"""
-        keyboard = types.InlineKeyboardMarkup(row_width=5)
-        
-        # Rating buttons
-        rating_buttons = []
-        for i in range(1, 6):
-            stars = "⭐" * i + "☆" * (5-i)
-            btn = types.InlineKeyboardButton(
-                f"{i} {stars}",
-                callback_data=f"rating_{appointment_id}_{i}"
-            )
-            rating_buttons.append(btn)
-        
-        keyboard.row(*rating_buttons)
-        
-        # Back button
-        if language == 'uz':
-            back_btn = types.InlineKeyboardButton(
-                "🔙 Orqaga",
-                callback_data=f"view_appointment_{appointment_id}"
-            )
-        else:
-            back_btn = types.InlineKeyboardButton(
                 "🔙 Назад",
                 callback_data=f"view_appointment_{appointment_id}"
             )
         
-        keyboard.add(back_btn)
+        keyboard.add(confirm_btn, back_btn)
+        
         return keyboard
+
+    def _get_status_emoji(self, status: AppointmentStatusEnum) -> str:
+        """Get emoji for appointment status"""
+        status_emojis = {
+            AppointmentStatusEnum.PENDING: Emojis.PENDING,
+            AppointmentStatusEnum.CONFIRMED: Emojis.CONFIRMED,
+            AppointmentStatusEnum.COMPLETED: Emojis.SUCCESS,
+            AppointmentStatusEnum.CANCELLED: Emojis.CANCELLED,
+            AppointmentStatusEnum.REJECTED: Emojis.CANCELLED
+        }
+        return status_emojis.get(status, "❓")

@@ -77,6 +77,34 @@ def format_datetime(dt: datetime, format_type: str = "full") -> str:
     
     return dt.strftime(formats.get(format_type, formats["full"]))
 
+def format_date(dt: datetime, format_type: str = "short") -> str:
+    """Format date to readable string"""
+    if not dt:
+        return ""
+    
+    formats = {
+        "short": "%d.%m.%Y",
+        "long": "%d %B %Y",
+        "iso": "%Y-%m-%d",
+        "full": "%d %B %Y, %A"
+    }
+    
+    return dt.strftime(formats.get(format_type, formats["short"]))
+
+def format_time(dt: datetime, format_type: str = "24h") -> str:
+    """Format time to readable string"""
+    if not dt:
+        return ""
+    
+    formats = {
+        "24h": "%H:%M",
+        "12h": "%I:%M %p",
+        "short": "%H:%M",
+        "full": "%H:%M:%S"
+    }
+    
+    return dt.strftime(formats.get(format_type, formats["24h"]))
+
 def format_duration(minutes: int) -> str:
     """Format duration in minutes to readable string"""
     if minutes < 60:

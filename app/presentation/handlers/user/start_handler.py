@@ -19,6 +19,12 @@ class StartHandler(BaseHandler):
     def handle_start_command(self, message: types.Message):
         """Handle /start command"""
         try:
+            # Debug: oddiy xabar yuborish
+            self.send_message(
+                chat_id=message.chat.id,
+                text="🦷 Dental Map Bot'ga xush kelibsiz! /start buyrug'i ishlayapti."
+            )
+            
             with get_db_session() as db:
                 user = self.get_user_from_message(message, db)
                 

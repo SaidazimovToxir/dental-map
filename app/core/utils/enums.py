@@ -1,5 +1,10 @@
 from enum import Enum, IntEnum
 
+class GenderEnum(Enum):
+    MALE = "male"
+    FEMALE = "female"
+    OTHER = "other"
+
 class UserStateEnum(Enum):
     IDLE = "idle"
     AWAITING_PHONE = "awaiting_phone"

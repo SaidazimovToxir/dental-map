@@ -6,6 +6,8 @@ from .review_service import ReviewService
 from .admin_service import AdminService
 from .payment_service import PaymentService
 from .notification_service import NotificationService
+from .location_service import LocationService
+from .schedule_service import ScheduleService
 
 __all__ = [
     "BaseService",
@@ -16,4 +18,6 @@ __all__ = [
     "AdminService",
     "PaymentService",
     "NotificationService",
+    "LocationService",
+    "ScheduleService",
 ]

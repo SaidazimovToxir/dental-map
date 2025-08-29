@@ -1,7 +1,7 @@
 """
 User (Mijoz) model
 """
-from sqlalchemy import Column, String, Integer, Float, DateTime, Enum, Text
+from sqlalchemy import Column, String, Integer, Float, DateTime, Enum, Text, BigInteger
 from sqlalchemy.orm import relationship
 from .base import BaseModel
 import enum
@@ -26,7 +26,7 @@ class User(BaseModel):
     
     # Telegram ma'lumotlari
     telegram_id = Column(
-        Integer, 
+        BigInteger, 
         unique=True, 
         nullable=False, 
         index=True,
@@ -54,7 +54,7 @@ class User(BaseModel):
     
     phone_number = Column(
         String(20), 
-        nullable=False,
+        nullable=True,
         index=True,
         comment="Telefon raqam"
     )

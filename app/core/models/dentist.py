@@ -1,7 +1,7 @@
 """
 Dentist (Stomatolog) model
 """
-from sqlalchemy import Column, String, Integer, Float, Boolean, Text, DateTime, Enum, JSON
+from sqlalchemy import Column, String, Integer, Float, Boolean, Text, DateTime, Enum, JSON, BigInteger
 from sqlalchemy.orm import relationship
 from .base import BaseModel
 import enum
@@ -38,7 +38,7 @@ class Dentist(BaseModel):
     
     # Telegram ma'lumotlari
     telegram_id = Column(
-        Integer, 
+        BigInteger, 
         unique=True, 
         nullable=False, 
         index=True,

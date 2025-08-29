@@ -101,17 +101,17 @@ dental_map/
 │   │   │   │
 │   │   │   ├── dentist/         # Stomatolog handlers
 │   │   │   │   ├── __init__.py
-│   │   │   │   ├── registration_handler.py # Stomatolog ro'yxati
-│   │   │   │   ├── profile_handler.py     # Profil boshqaruvi
-│   │   │   │   ├── schedule_handler.py    # Jadval boshqaruvi
-│   │   │   │   ├── appointment_handler.py # Qabullarni boshqarish
+│   │   │   │   ├── registration_handler.py✅ # Stomatolog ro'yxati
+│   │   │   │   ├── profile_handler.py✅(Chala)     # Profil boshqaruvi
+│   │   │   │   ├── schedule_handler.py✅    # Jadval boshqaruvi
+│   │   │   │   ├── appointment_handler.py✅ # Qabullarni boshqarish
 │   │   │   │   ├── statistics_handler.py  # Statistika
 │   │   │   │   └── payment_handler.py     # To'lovlar
 │   │   │   │
 │   │   │   └── admin/           # Admin handlers
 │   │   │       ├── __init__.py
 │   │   │       ├── auth_handler.py✅        # Admin autentifikatsiya
-│   │   │       ├── user_management_handler.py # Mijozlarni boshqarish
+│   │   │       ├── user_management_handler.py✅ # Mijozlarni boshqarish
 │   │   │       ├── dentist_management_handler.py✅ # Stomatologlarni boshqarish
 │   │   │       ├── appointment_management_handler.py # Qabullarni boshqarish
 │   │   │       ├── payment_management_handler.py # To'lovlarni boshqarish
@@ -171,10 +171,10 @@ dental_map/
 │   │   │
 │   │   ├── middlewares/         # Bot middlewares
 │   │   │   ├── __init__.py
-│   │   │   ├── auth_middleware.py         # Autentifikatsiya
+│   │   │   ├── auth_middleware.py✅         # Autentifikatsiya
 │   │   │   ├── language_middleware.py     # Til middleware
-│   │   │   ├── logging_middleware.py      # Logging
-│   │   │   ├── rate_limit_middleware.py   # Rate limiting
+│   │   │   ├── logging_middleware.py ✅     # Logging
+│   │   │   ├── rate_limit_middleware.py ✅  # Rate limiting
 │   │   │   └── admin_middleware.py        # Admin huquqlarini tekshirish
 │   │   │
 │   │   └── states/              # FSM states
@@ -194,7 +194,7 @@ dental_map/
 │       ├── external_services/   # Tashqi API'lar
 │       │   ├── __init__.py
 │       │   ├── payment_gateway.py✅         # Click, Payme, Chek integration
-│       │   ├── location_service.py        # Geo location service
+│       │   ├── location_service.py ✅       # Geo location service
 │       │   └── file_storage.py            # Fayl saqlash (rasmlar uchun)
 │       │
 │       ├── notifications/       # Bildirishnomalar tizimi

@@ -28,7 +28,8 @@ class BaseHandler:
         return user_service.get_or_create_user(
             telegram_id=message.from_user.id,
             first_name=message.from_user.first_name,
-            username=message.from_user.username
+            username=message.from_user.username,
+            phone_number=None  # User keyin telefon raqamini kiritadi
         )
 
     def get_user_from_callback(self, call: types.CallbackQuery, db_session):
@@ -36,7 +37,8 @@ class BaseHandler:
         return user_service.get_or_create_user(
             telegram_id=call.from_user.id,
             first_name=call.from_user.first_name,
-            username=call.from_user.username
+            username=call.from_user.username,
+            phone_number=None  # User keyin telefon raqamini kiritadi
         )
 
     def get_user_state(self, user_id: int) -> Optional[str]:

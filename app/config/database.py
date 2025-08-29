@@ -76,10 +76,7 @@ def receive_connect(dbapi_connection, connection_record):
     logger.info("Database connected successfully")
 
 
-@event.listens_for(engine, "disconnect")
-def receive_disconnect(dbapi_connection, connection_record):
-    """Disconnect event handler"""
-    logger.info("Database disconnected")
+# Note: SQLAlchemy doesn't have a "disconnect" event, so we'll handle disconnection in the session management
 
 
 def init_database():
@@ -104,8 +101,9 @@ def init_database():
 def check_database_connection():
     """Database ulanishini tekshirish"""
     try:
+        from sqlalchemy import text
         with engine.connect() as connection:
-            connection.execute("SELECT 1")
+            connection.execute(text("SELECT 1"))
         logger.info("Database connection is healthy")
         return True
     except Exception as e:

@@ -23,10 +23,10 @@ class UserService(BaseService[User]):
         return self.repository.get_by_telegram_id(telegram_id)
 
     def get_or_create_user(self, telegram_id: int, first_name: str, 
-                          username: str = None) -> User:
+                          username: str = None, phone_number: str = None) -> User:
         user = self.get_by_telegram_id(telegram_id)
         if not user:
-            user = self.create_user(telegram_id, first_name, username)
+            user = self.create_user(telegram_id, first_name, username, phone_number)
         return user
 
     def update_phone_number(self, telegram_id: int, phone_number: str) -> Optional[User]:
