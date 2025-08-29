@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: dental_map_db
+      POSTGRES_USER: dental_user
+      POSTGRES_PASSWORD: dental_password_2024
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dental_user -d dental_map_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - dental_network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - dental_network
+
+  # Dental Map Bot
+  bot:
+    build: .
+    environment:
+      - DATABASE_URL=postgresql://dental_user:dental_password_2024@postgres:5432/dental_map_db
+      - REDIS_URL=redis://redis:6379/0
+      - ENVIRONMENT=development
+      - DEBUG=True
+    volumes:
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+      - ./.env:/app/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - dental_network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  dental_network:
+    driver: bridge
