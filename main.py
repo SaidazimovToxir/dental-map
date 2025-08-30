@@ -42,6 +42,7 @@ def setup_handlers():
             review_handler,
             settings_handler
         )
+
         
         # Dentist handlers
         from app.presentation.handlers.dentist import (
@@ -61,10 +62,17 @@ def setup_handlers():
             export_handler
         )
         
+        _ = (start_handler, registration_handler, dentist_search_handler, 
+             appointment_handler, profile_handler, review_handler, settings_handler,
+             dentist_registration_handler, dentist_profile_handler, schedule_handler,
+             dentist_appointment_handler, auth_handler, user_management_handler,
+             dentist_management_handler, admin_statistics_handler, broadcast_handler,
+             export_handler)
+        
         # Handler'larni bot'ga ulash
-        setup_user_handlers()
-        setup_dentist_handlers()
-        setup_admin_handlers()
+        # setup_user_handlers()
+        # setup_dentist_handlers()
+        # setup_admin_handlers()
         
         logger.info("All handlers imported and registered successfully")
         return True

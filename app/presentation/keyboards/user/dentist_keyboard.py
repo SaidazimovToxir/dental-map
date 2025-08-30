@@ -98,6 +98,100 @@ class DentistKeyboard(BaseKeyboard):
         
         return keyboard
 
+    def get_dentist_type_keyboard(self, language: str = 'uz') -> types.InlineKeyboardMarkup:
+        """Get dentist type selection keyboard"""
+        keyboard = types.InlineKeyboardMarkup(row_width=2)
+        
+        if language == 'uz':
+            buttons = [
+                types.InlineKeyboardButton("🦷 Barchasi", callback_data="dtype_all"),
+                types.InlineKeyboardButton("👨‍⚕️ Erkak", callback_data="dtype_men"),
+                types.InlineKeyboardButton("👩‍⚕️ Ayol", callback_data="dtype_women"),
+                types.InlineKeyboardButton("👶 Bolalar", callback_data="dtype_children")
+            ]
+        else:
+            buttons = [
+                types.InlineKeyboardButton("🦷 Все", callback_data="dtype_all"),
+                types.InlineKeyboardButton("👨‍⚕️ Мужчины", callback_data="dtype_men"),
+                types.InlineKeyboardButton("👩‍⚕️ Женщины", callback_data="dtype_women"),
+                types.InlineKeyboardButton("👶 Детские", callback_data="dtype_children")
+            ]
+        
+        keyboard.add(*buttons)
+        return keyboard
+
+    def get_working_hours_keyboard(self, language: str = 'uz') -> types.InlineKeyboardMarkup:
+        """Get working hours selection keyboard"""
+        keyboard = types.InlineKeyboardMarkup(row_width=2)
+        
+        if language == 'uz':
+            buttons = [
+                types.InlineKeyboardButton("⏰ Barchasi", callback_data="hours_all"),
+                types.InlineKeyboardButton("🕘 Oddiy", callback_data="hours_regular"),
+                types.InlineKeyboardButton("🌙 24/7", callback_data="hours_24_7")
+            ]
+        else:
+            buttons = [
+                types.InlineKeyboardButton("⏰ Все", callback_data="hours_all"),
+                types.InlineKeyboardButton("🕘 Обычные", callback_data="hours_regular"),
+                types.InlineKeyboardButton("🌙 24/7", callback_data="hours_24_7")
+            ]
+        
+        keyboard.add(*buttons)
+        return keyboard
+
+    def get_search_radius_keyboard(self, language: str = 'uz') -> types.InlineKeyboardMarkup:
+        """Get search radius selection keyboard"""
+        keyboard = types.InlineKeyboardMarkup(row_width=3)
+        
+        buttons = [
+            types.InlineKeyboardButton("1 km", callback_data="radius_1"),
+            types.InlineKeyboardButton("5 km", callback_data="radius_5"),
+            types.InlineKeyboardButton("10 km", callback_data="radius_10"),
+            types.InlineKeyboardButton("25 km", callback_data="radius_25"),
+            types.InlineKeyboardButton("50 km", callback_data="radius_50")
+        ]
+        
+        keyboard.add(*buttons)
+        return keyboard
+
+    def get_search_again_keyboard(self, language: str = 'uz') -> types.InlineKeyboardMarkup:
+        """Get search again keyboard when no results found"""
+        keyboard = types.InlineKeyboardMarkup(row_width=1)
+        
+        if language == 'uz':
+            search_again_btn = types.InlineKeyboardButton(
+                "🔄 Qayta qidirish",
+                callback_data="search_again"
+            )
+            change_filters_btn = types.InlineKeyboardButton(
+                "⚙️ Filtrlarni o'zgartirish",
+                callback_data="change_filters"
+            )
+            back_btn = types.InlineKeyboardButton(
+                "🔙 Orqaga",
+                callback_data="back_to_main"
+            )
+        else:
+            search_again_btn = types.InlineKeyboardButton(
+                "🔄 Поиск заново",
+                callback_data="search_again"
+            )
+            change_filters_btn = types.InlineKeyboardButton(
+                "⚙️ Изменить фильтры",
+                callback_data="change_filters"
+            )
+            back_btn = types.InlineKeyboardButton(
+                "🔙 Назад",
+                callback_data="back_to_main"
+            )
+        
+        keyboard.add(search_again_btn)
+        keyboard.add(change_filters_btn)
+        keyboard.add(back_btn)
+        
+        return keyboard
+
     def get_dentist_list_keyboard(self, dentists: list, page: int, total_pages: int, 
                                  language: str = 'uz') -> types.InlineKeyboardMarkup:
         """Get dentist list keyboard with pagination"""

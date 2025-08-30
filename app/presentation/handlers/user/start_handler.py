@@ -7,6 +7,7 @@ from app.presentation.texts.uzbek.user_texts import UserTextsUz
 from app.presentation.texts.russian.user_texts import UserTextsRu
 from app.core.utils.enums import UserStateEnum
 from app.core.utils.constants import Commands
+from app.config.bot_config import bot
 
 class StartHandler(BaseHandler):
     def __init__(self):
@@ -399,3 +400,42 @@ class StartHandler(BaseHandler):
         keyboard.add(manual_button)
         
         return keyboard
+
+@bot.message_handler(commands=['start'])
+def handle_start_command_wrapper(message):
+    handler = StartHandler()
+    handler.handle_start_command(message)
+
+@bot.message_handler(commands=['help'])
+def handle_help_command_wrapper(message):
+    handler = StartHandler()
+    handler.handle_help_command(message)
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith('lang_'))
+def handle_language_selection_wrapper(call):
+    handler = StartHandler()
+    handler.handle_language_selection(call)
+
+@bot.message_handler(content_types=['contact'])
+def handle_contact_wrapper(message):
+    handler = StartHandler()
+    handler.handle_phone_contact(message)
+
+@bot.message_handler(content_types=['location'])
+def handle_location_wrapper(message):
+    handler = StartHandler()
+    handler.handle_location_sharing(message)
+
+# Text message handler for state-based processing
+@bot.message_handler(func=lambda message: message.content_type == 'text' and 
+                    StartHandler().get_user_state(message.from_user.id) == UserStateEnum.AWAITING_NAME.value)
+def handle_name_input_wrapper(message):
+    handler = StartHandler()
+    handler.handle_name_input(message)
+
+@bot.message_handler(func=lambda message: message.content_type == 'text' and 
+                    StartHandler().get_user_state(message.from_user.id) == UserStateEnum.AWAITING_PHONE.value and 
+                    not message.contact)
+def handle_phone_text_wrapper(message):
+    handler = StartHandler()
+    handler.handle_phone_contact(message)

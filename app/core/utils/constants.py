@@ -124,6 +124,7 @@ class Emojis:
     SUCCESS = "✅"
     ERROR = "❌"
     LOADING = "⏳"
+    NOT_FOUND = "🔍❌"
     
     # Dentist types
     DENTIST_ALL = "🦷"

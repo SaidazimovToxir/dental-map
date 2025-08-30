@@ -8,6 +8,7 @@ from app.core.services import AppointmentService, ReviewService
 from app.core.models.appointment import AppointmentStatusEnum
 from app.core.utils.constants import Emojis
 from app.core.utils.helpers import format_datetime, get_time_ago
+from app.config.bot_config import bot
 
 class MyAppointmentsHandler(BaseHandler):
     def __init__(self):

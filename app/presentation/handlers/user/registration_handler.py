@@ -9,6 +9,7 @@ from app.core.services.location_service import LocationService
 from app.core.utils.enums import UserStateEnum
 from app.core.utils.constants import Emojis
 from app.core.utils.validators import PhoneValidator
+from app.config.bot_config import bot
 
 
 class RegistrationHandler(BaseHandler):

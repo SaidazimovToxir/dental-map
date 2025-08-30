@@ -412,10 +412,13 @@ class ProfileHandler(BaseHandler):
         try:
             texts = self.texts_uz if user.language == 'uz' else self.texts_ru
             
-            profile_text = texts.get_profile_message(
+            profile_text = texts.get_user_profile_message(
                 name=user.full_name or "Kiritilmagan",
                 phone=user.phone_number or "Kiritilmagan",
-                location=f"{user.region or 'Noma\'lum'}, {user.district or 'Noma\'lum'}"
+                location=f"{user.region or 'Noma\'lum'}, {user.district or 'Noma\'lum'}",
+                gender=user.gender.value if user.gender else "Kiritilmagan",
+                age_range=user.age_range or "Kiritilmagan",
+                registration_date=format_datetime(user.created_at, 'date')
             )
             
             if message_id:

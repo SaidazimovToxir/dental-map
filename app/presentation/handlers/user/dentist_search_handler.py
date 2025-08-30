@@ -9,6 +9,7 @@ from app.core.models.dentist import DentistTypeEnum, WorkingHoursEnum
 from app.core.utils.enums import UserStateEnum
 from app.core.utils.constants import CallbackPrefix, Emojis
 from app.core.utils.helpers import calculate_distance, paginate_list
+from app.config.bot_config import bot
 
 class DentistSearchHandler(BaseHandler):
     def __init__(self):
@@ -410,3 +411,60 @@ class DentistSearchHandler(BaseHandler):
         
         keyboard.add(location_btn)
         return keyboard
+
+# Main keyboard button handlers
+@bot.message_handler(func=lambda message: message.text and "🔍" in message.text and ("🔍 Stomatolog qidirish" in message.text or "🔍 Поиск стоматолога" in message.text))
+def handle_search_start_button(message):
+    print("-----------------------------------------------------")
+    print(message)
+    print("-----------------------------------------------------")
+    handler = DentistSearchHandler()
+    handler.handle_search_start(message)
+
+# Search command handler
+@bot.message_handler(commands=['search'])
+def handle_search_command(message):
+    handler = DentistSearchHandler()
+    handler.handle_search_start(message)
+
+# Dentist type selection callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('dtype_'))
+def handle_dentist_type_selection_wrapper(call):
+    handler = DentistSearchHandler()
+    handler.handle_dentist_type_selection(call)
+
+# Working hours selection callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('hours_'))
+def handle_working_hours_selection_wrapper(call):
+    handler = DentistSearchHandler()
+    handler.handle_working_hours_selection(call)
+
+# Search radius selection callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('radius_'))
+def handle_search_radius_selection_wrapper(call):
+    handler = DentistSearchHandler()
+    handler.handle_search_radius_selection(call)
+
+# Individual dentist selection callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_') and call.data.split('_')[0] == 'dentist')
+def handle_dentist_selection_wrapper(call):
+    handler = DentistSearchHandler()
+    handler.handle_dentist_selection(call)
+
+# Pagination callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('page_'))
+def handle_search_pagination_wrapper(call):
+    handler = DentistSearchHandler()
+    handler.handle_search_pagination(call)
+
+# Back to search callbacks
+@bot.callback_query_handler(func=lambda call: call.data == 'back_to_search')
+def handle_back_to_search_wrapper(call):
+    handler = DentistSearchHandler()
+    handler.handle_back_to_search(call)
+
+# Search again/restart callbacks
+@bot.callback_query_handler(func=lambda call: call.data == 'search_again')
+def handle_search_start_callback_wrapper(call):
+    handler = DentistSearchHandler()
+    handler.handle_search_start_callback(call)
