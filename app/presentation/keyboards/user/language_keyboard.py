@@ -8,12 +8,12 @@ class LanguageKeyboard:
         
         uz_btn = types.InlineKeyboardButton(
             "🇺🇿 O'zbekcha", 
-            callback_data=f"{CallbackPrefix.LANGUAGE_SELECT}uz"
+            callback_data="lang_uz"
         )
         
         ru_btn = types.InlineKeyboardButton(
             "🇷🇺 Русский", 
-            callback_data=f"{CallbackPrefix.LANGUAGE_SELECT}ru"
+            callback_data="lang_ru"
         )
         
         keyboard.add(uz_btn, ru_btn)
@@ -26,15 +26,33 @@ class LanguageKeyboard:
         if current_language != 'uz':
             uz_btn = types.InlineKeyboardButton(
                 "🇺🇿 O'zbekcha", 
-                callback_data=f"{CallbackPrefix.LANGUAGE_SELECT}uz"
+                callback_data="lang_uz"
             )
             keyboard.add(uz_btn)
         
         if current_language != 'ru':
             ru_btn = types.InlineKeyboardButton(
                 "🇷🇺 Русский", 
-                callback_data=f"{CallbackPrefix.LANGUAGE_SELECT}ru"
+                callback_data="lang_ru"
             )
             keyboard.add(ru_btn)
         
+        return keyboard
+
+    def get_restart_keyboard(self, language: str) -> types.InlineKeyboardMarkup:
+        """Get keyboard for restarting registration"""
+        keyboard = types.InlineKeyboardMarkup()
+        
+        if language == 'uz':
+            restart_btn = types.InlineKeyboardButton(
+                "🔄 Qaytadan boshlash", 
+                callback_data="restart_registration"
+            )
+        else:
+            restart_btn = types.InlineKeyboardButton(
+                "🔄 Начать заново", 
+                callback_data="restart_registration"
+            )
+        
+        keyboard.add(restart_btn)
         return keyboard

@@ -11,6 +11,16 @@ class UserTextsRu:
 
 Выберите одну из кнопок ниже:"""
 
+    def get_name_request_message(self) -> str:
+        return f"""{Emojis.PROFILE} <b>Введите ваше имя</b>
+
+Пожалуйста, введите ваше полное имя. Эта информация нужна для записи на прием и связи со стоматологами."""
+
+    def get_invalid_name_message(self) -> str:
+        return f"""{Emojis.ERROR} <b>Неверное имя</b>
+
+Пожалуйста, введите правильное имя (минимум 2 символа)."""
+
     def get_phone_request_message(self) -> str:
         return f"""{Emojis.PHONE} <b>Предоставьте номер телефона</b>
 

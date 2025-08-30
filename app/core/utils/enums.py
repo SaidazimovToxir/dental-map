@@ -7,6 +7,8 @@ class GenderEnum(Enum):
 
 class UserStateEnum(Enum):
     IDLE = "idle"
+    AWAITING_LANGUAGE = "awaiting_language"
+    AWAITING_NAME = "awaiting_name"
     AWAITING_PHONE = "awaiting_phone"
     AWAITING_LOCATION = "awaiting_location"
     AWAITING_REGION = "awaiting_region"

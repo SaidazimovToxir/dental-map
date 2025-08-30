@@ -7,28 +7,22 @@ class LocationKeyboard(BaseKeyboard):
     def __init__(self):
         super().__init__()
 
-    def get_location_methods_keyboard(self, language: str = 'uz') -> types.InlineKeyboardMarkup:
+    def get_location_methods_keyboard(self, language: str = 'uz') -> types.ReplyKeyboardMarkup:
         """Get location sharing methods keyboard"""
-        keyboard = types.InlineKeyboardMarkup(row_width=1)
+        keyboard = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True, row_width=1)
         
         if language == 'uz':
-            gps_btn = types.InlineKeyboardButton(
-                f"{Emojis.LOCATION} GPS orqali ulashish",
-                callback_data="request_gps_location"
+            gps_btn = types.KeyboardButton(
+                f"{Emojis.LOCATION} GPS lokatsiya",
+                request_location=True
             )
-            manual_btn = types.InlineKeyboardButton(
-                f"🗺 Qo'lda tanlash", 
-                callback_data="manual_location_selection"
-            )
+            manual_btn = types.KeyboardButton("🗺 Qo'lda tanlash")
         else:
-            gps_btn = types.InlineKeyboardButton(
-                f"{Emojis.LOCATION} Поделиться GPS",
-                callback_data="request_gps_location"
+            gps_btn = types.KeyboardButton(
+                f"{Emojis.LOCATION} GPS локация",
+                request_location=True
             )
-            manual_btn = types.InlineKeyboardButton(
-                f"🗺 Выбрать вручную",
-                callback_data="manual_location_selection"
-            )
+            manual_btn = types.KeyboardButton("🗺 Выбрать вручную")
         
         keyboard.add(gps_btn)
         keyboard.add(manual_btn)

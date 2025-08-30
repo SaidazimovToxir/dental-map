@@ -66,7 +66,7 @@ class User(BaseModel):
     )
     
     gender = Column(
-        Enum(GenderEnum), 
+        Enum(GenderEnum, name='genderenum', values_callable=lambda obj: [e.value for e in obj]), 
         nullable=True,
         comment="Jinsi"
     )
@@ -104,9 +104,9 @@ class User(BaseModel):
     
     # Sozlamalar
     language = Column(
-        Enum(LanguageEnum), 
-        default=LanguageEnum.UZBEK,
-        nullable=False,
+        Enum(LanguageEnum, name='languageenum', values_callable=lambda obj: [e.value for e in obj]), 
+        default=None,
+        nullable=True,
         comment="Interface tili"
     )
     

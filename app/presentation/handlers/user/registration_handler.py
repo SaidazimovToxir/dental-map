@@ -323,22 +323,25 @@ class RegistrationHandler(BaseHandler):
                 
                 texts = self.texts_uz if user.language == 'uz' else self.texts_ru
                 
-                # Start registration process again
+                # Start registration process again from language selection
                 self.edit_message(
                     chat_id=call.message.chat.id,
                     message_id=call.message.message_id,
-                    text=texts.get_phone_request_message(),
+                    text="🔄 Ro'yxatdan o'tish qaytadan boshlanmoqda...",
                     reply_markup=None
                 )
                 
-                # Send phone keyboard
+                # Send language selection keyboard
+                from app.presentation.keyboards.user.language_keyboard import LanguageKeyboard
+                lang_keyboard = LanguageKeyboard()
+                
                 self.send_message(
                     chat_id=call.message.chat.id,
-                    text="Telefon raqamingizni yuboring:",
-                    reply_markup=self._get_phone_keyboard(user.language)
+                    text=texts.get_name_request_message(),
+                    reply_markup=None
                 )
                 
-                self.set_user_state(user.telegram_id, UserStateEnum.AWAITING_PHONE.value)
+                self.set_user_state(user.telegram_id, UserStateEnum.AWAITING_NAME.value)
                 
                 self.log_user_action(user.telegram_id, "REGISTRATION_RESTARTED")
 
@@ -377,3 +380,49 @@ class RegistrationHandler(BaseHandler):
 
         except Exception as e:
             self.handle_error(e, message.from_user.id, "cancel_registration")
+
+    def handle_manual_location_selection(self, call: types.CallbackQuery):
+        """Handle manual location selection"""
+        try:
+            with get_db_session() as db:
+                user = self.get_user_from_callback(call, db)
+                
+                # Set state for region selection
+                self.set_user_state(user.telegram_id, UserStateEnum.AWAITING_REGION.value)
+                
+                texts = self.texts_uz if user.language == 'uz' else self.texts_ru
+                
+                self.edit_message(
+                    chat_id=call.message.chat.id,
+                    message_id=call.message.message_id,
+                    text=texts.get_region_selection_message(),
+                    reply_markup=self.location_keyboard.get_regions_keyboard(user.language)
+                )
+                
+                self.log_user_action(user.telegram_id, "MANUAL_LOCATION_SELECTED")
+
+        except Exception as e:
+            self.handle_error(e, call.from_user.id, "manual_location_selection")
+
+    def handle_back_to_regions(self, call: types.CallbackQuery):
+        """Handle back to regions button"""
+        try:
+            with get_db_session() as db:
+                user = self.get_user_from_callback(call, db)
+                
+                # Set state for region selection
+                self.set_user_state(user.telegram_id, UserStateEnum.AWAITING_REGION.value)
+                
+                texts = self.texts_uz if user.language == 'uz' else self.texts_ru
+                
+                self.edit_message(
+                    chat_id=call.message.chat.id,
+                    message_id=call.message.message_id,
+                    text=texts.get_region_selection_message(),
+                    reply_markup=self.location_keyboard.get_regions_keyboard(user.language)
+                )
+                
+                self.log_user_action(user.telegram_id, "BACK_TO_REGIONS")
+
+        except Exception as e:
+            self.handle_error(e, call.from_user.id, "back_to_regions")

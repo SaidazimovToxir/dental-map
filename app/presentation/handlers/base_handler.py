@@ -27,7 +27,7 @@ class BaseHandler:
         user_service = self.get_user_service(db_session)
         return user_service.get_or_create_user(
             telegram_id=message.from_user.id,
-            first_name=message.from_user.first_name,
+            first_name=message.from_user.first_name or "Unknown",
             username=message.from_user.username,
             phone_number=None  # User keyin telefon raqamini kiritadi
         )
@@ -36,7 +36,7 @@ class BaseHandler:
         user_service = self.get_user_service(db_session)
         return user_service.get_or_create_user(
             telegram_id=call.from_user.id,
-            first_name=call.from_user.first_name,
+            first_name=call.from_user.first_name or "Unknown",
             username=call.from_user.username,
             phone_number=None  # User keyin telefon raqamini kiritadi
         )
@@ -49,6 +49,15 @@ class BaseHandler:
 
     def clear_user_state(self, user_id: int):
         cache_service.clear_user_state(user_id)
+
+    def check_user_state(self, user_id: int, expected_state: str) -> bool:
+        """Check if user is in expected state"""
+        current_state = self.get_user_state(user_id)
+        return current_state == expected_state
+
+    def is_user_in_state(self, user_id: int, expected_state: str) -> bool:
+        """Check if user is in expected state (alias for check_user_state)"""
+        return self.check_user_state(user_id, expected_state)
 
     def get_user_data(self, user_id: int) -> Dict[str, Any]:
         return cache_service.get_user_data(user_id)

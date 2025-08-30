@@ -96,36 +96,70 @@ def setup_user_handlers():
         review_handler_instance = review_handler.ReviewHandler()
         settings_handler_instance = settings_handler.SettingsHandler()
         
+        # Import my_appointments_handler
+        from app.presentation.handlers.user import my_appointments_handler
+        my_appointments_handler_instance = my_appointments_handler.MyAppointmentsHandler()
+        
         # Start handler
         bot.message_handler(commands=['start'])(start_handler_instance.handle_start_command)
         bot.message_handler(commands=['help'])(start_handler_instance.handle_help_command)
         
         # Registration handler
-        bot.message_handler(commands=['register'])(registration_handler.handle_start_registration)
-        bot.callback_query_handler(func=lambda call: call.data.startswith('lang_'))(registration_handler.handle_language_selection)
-        bot.message_handler(func=lambda message: registration_handler.check_user_state(message.from_user.id, 'awaiting_name'))(registration_handler.handle_name_input)
-        bot.message_handler(func=lambda message: registration_handler.check_user_state(message.from_user.id, 'awaiting_phone'))(registration_handler.handle_phone_input)
-        bot.message_handler(func=lambda message: registration_handler.check_user_state(message.from_user.id, 'awaiting_location'))(registration_handler.handle_location_input)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('lang_'))(start_handler_instance.handle_language_selection)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('region_'))(registration_handler_instance.handle_region_selection)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('district_'))(registration_handler_instance.handle_district_selection)
+        
+        # Name input handler
+        bot.message_handler(func=lambda message: start_handler_instance.check_user_state(message.from_user.id, 'awaiting_name'))(start_handler_instance.handle_name_input)
+        
+        # Phone input handlers - State-based first, then generic
+        bot.message_handler(func=lambda message: start_handler_instance.check_user_state(message.from_user.id, 'awaiting_phone'))(start_handler_instance.handle_phone_contact)
+        bot.message_handler(func=lambda message: registration_handler_instance.check_user_state(message.from_user.id, 'awaiting_phone'))(registration_handler_instance.handle_phone_number_input)
+        
+        # Generic contact handler - for any contact sharing (should be last)
+        bot.message_handler(func=lambda message: message.contact is not None)(start_handler_instance.handle_phone_contact)
+        
+        # Location input handlers
+        bot.message_handler(func=lambda message: registration_handler_instance.check_user_state(message.from_user.id, 'awaiting_location'))(registration_handler_instance.handle_location_received)
+        bot.message_handler(func=lambda message: start_handler_instance.check_user_state(message.from_user.id, 'awaiting_location'))(start_handler_instance.handle_location_sharing)
+        
+        # Location sharing handler (for GPS location)
+        bot.message_handler(func=lambda message: message.location is not None)(start_handler_instance.handle_location_sharing)
+        
+        # Location keyboard callbacks
+        bot.callback_query_handler(func=lambda call: call.data == "manual_location_selection")(registration_handler_instance.handle_manual_location_selection)
+        bot.callback_query_handler(func=lambda call: call.data == "back_to_regions")(registration_handler_instance.handle_back_to_regions)
+        
+        # Restart registration callback
+        bot.callback_query_handler(func=lambda call: call.data == "restart_registration")(registration_handler_instance.handle_registration_restart)
+        
+        # Contact and location sharing handlers (handled by state-based handlers above)
         
         # Profile handler
-        bot.message_handler(commands=['profile'])(profile_handler.handle_profile)
-        bot.callback_query_handler(func=lambda call: call.data.startswith('edit_profile_'))(profile_handler.handle_edit_profile)
+        bot.message_handler(commands=['profile'])(profile_handler_instance.handle_user_profile)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('edit_profile_'))(profile_handler_instance.handle_edit_profile)
+        
+        # Main keyboard button handlers
+        bot.message_handler(func=lambda message: message.text and "🔍" in message.text and ("Stomatolog qidirish" in message.text or "Поиск стоматолога" in message.text))(dentist_search_handler_instance.handle_search_start)
+        bot.message_handler(func=lambda message: message.text and "📅" in message.text and ("Qabullarim" in message.text or "Мои записи" in message.text))(my_appointments_handler_instance.handle_my_appointments)
+        bot.message_handler(func=lambda message: message.text and "👤" in message.text and ("Profilim" in message.text or "Профиль" in message.text))(profile_handler_instance.handle_user_profile)
+        bot.message_handler(func=lambda message: message.text and "⚙️" in message.text and ("Sozlamalar" in message.text or "Настройки" in message.text))(settings_handler_instance.handle_settings)
         
         # Dentist search handler
-        bot.message_handler(commands=['search'])(dentist_search_handler.handle_search)
-        bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_'))(dentist_search_handler.handle_dentist_selection)
+        bot.message_handler(commands=['search'])(dentist_search_handler_instance.handle_search_start)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_'))(dentist_search_handler_instance.handle_dentist_selection)
         
         # Appointment handler
-        bot.message_handler(commands=['appointments'])(appointment_handler.handle_my_appointments)
-        bot.callback_query_handler(func=lambda call: call.data.startswith('appointment_'))(appointment_handler.handle_appointment_action)
+        bot.message_handler(commands=['appointments'])(my_appointments_handler_instance.handle_my_appointments)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('appointment_'))(appointment_handler_instance.handle_book_appointment)
         
         # Review handler
-        bot.message_handler(commands=['review'])(review_handler.handle_review)
-        bot.callback_query_handler(func=lambda call: call.data.startswith('review_'))(review_handler.handle_review_action)
+        bot.message_handler(commands=['review'])(review_handler_instance.handle_start_review)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('review_'))(review_handler_instance.handle_rating_selection)
         
         # Settings handler
-        bot.message_handler(commands=['settings'])(settings_handler.handle_settings)
-        bot.callback_query_handler(func=lambda call: call.data.startswith('settings_'))(settings_handler.handle_settings_action)
+        bot.message_handler(commands=['settings'])(settings_handler_instance.handle_settings)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('settings_'))(settings_handler_instance.handle_settings_callback)
         
         logger.info("User handlers registered successfully")
         
@@ -143,21 +177,27 @@ def setup_dentist_handlers():
             appointment_handler as dentist_appointment_handler
         )
         
+        # Handler instance'larini yaratish
+        dentist_registration_handler_instance = dentist_registration_handler.DentistRegistrationHandler()
+        dentist_profile_handler_instance = dentist_profile_handler.DentistProfileHandler()
+        schedule_handler_instance = schedule_handler.DentistScheduleHandler()
+        dentist_appointment_handler_instance = dentist_appointment_handler.DentistAppointmentHandler()
+        
         # Dentist registration handler
-        bot.message_handler(commands=['dentist_register'])(dentist_registration_handler.handle_start_dentist_registration)
-        bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_lang_'))(dentist_registration_handler.handle_dentist_language_selection)
+        bot.message_handler(commands=['dentist_register'])(dentist_registration_handler_instance.handle_start_dentist_registration)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_lang_'))(dentist_registration_handler_instance.handle_dentist_language_selection)
         
         # Dentist profile handler
-        bot.message_handler(commands=['dentist_profile'])(dentist_profile_handler.handle_dentist_profile)
-        bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_edit_'))(dentist_profile_handler.handle_dentist_edit)
+        bot.message_handler(commands=['dentist_profile'])(dentist_profile_handler_instance.handle_dentist_profile)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_edit_'))(dentist_profile_handler_instance.handle_edit_profile)
         
         # Schedule handler
-        bot.message_handler(commands=['schedule'])(schedule_handler.handle_schedule)
-        bot.callback_query_handler(func=lambda call: call.data.startswith('schedule_'))(schedule_handler.handle_schedule_action)
+        bot.message_handler(commands=['schedule'])(schedule_handler_instance.handle_dentist_schedule)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('schedule_'))(schedule_handler_instance.handle_dentist_schedule_callback)
         
         # Dentist appointment handler
-        bot.message_handler(commands=['dentist_appointments'])(dentist_appointment_handler.handle_dentist_appointments)
-        bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_appointment_'))(dentist_appointment_handler.handle_dentist_appointment_action)
+        bot.message_handler(commands=['dentist_appointments'])(dentist_appointment_handler_instance.handle_dentist_appointments)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_appointment_'))(dentist_appointment_handler_instance.handle_dentist_appointments_callback)
         
         logger.info("Dentist handlers registered successfully")
         
@@ -177,24 +217,32 @@ def setup_admin_handlers():
             export_handler
         )
         
+        # Handler instance'larini yaratish
+        auth_handler_instance = auth_handler.AdminAuthHandler()
+        user_management_handler_instance = user_management_handler.UserManagementHandler()
+        dentist_management_handler_instance = dentist_management_handler.DentistManagementHandler()
+        admin_statistics_handler_instance = admin_statistics_handler.AdminStatisticsHandler()
+        broadcast_handler_instance = broadcast_handler.BroadcastHandler()
+        export_handler_instance = export_handler.ExportHandler()
+        
         # Admin auth handler
-        bot.message_handler(commands=['admin'])(auth_handler.handle_admin_login)
-        bot.message_handler(commands=['admin_help'])(auth_handler.handle_admin_help)
+        bot.message_handler(commands=['admin'])(auth_handler_instance.handle_admin_start)
+        bot.message_handler(commands=['admin_help'])(auth_handler_instance.handle_admin_help)
         
         # User management handler
-        bot.callback_query_handler(func=lambda call: call.data.startswith('admin_users_'))(user_management_handler.handle_user_management)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('admin_users_'))(user_management_handler_instance.handle_user_management)
         
         # Dentist management handler
-        bot.callback_query_handler(func=lambda call: call.data.startswith('admin_dentists_'))(dentist_management_handler.handle_dentist_management)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('admin_dentists_'))(dentist_management_handler_instance.handle_dentist_management)
         
         # Statistics handler
-        bot.callback_query_handler(func=lambda call: call.data.startswith('admin_stats_'))(admin_statistics_handler.handle_statistics)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('admin_stats_'))(admin_statistics_handler_instance.handle_statistics_menu)
         
         # Broadcast handler
-        bot.callback_query_handler(func=lambda call: call.data.startswith('admin_broadcast_'))(broadcast_handler.handle_broadcast)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('admin_broadcast_'))(broadcast_handler_instance.handle_broadcast_menu)
         
         # Export handler
-        bot.callback_query_handler(func=lambda call: call.data.startswith('admin_export_'))(export_handler.handle_export)
+        bot.callback_query_handler(func=lambda call: call.data.startswith('admin_export_'))(export_handler_instance.handle_export_menu)
         
         logger.info("Admin handlers registered successfully")
         

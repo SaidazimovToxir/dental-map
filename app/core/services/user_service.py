@@ -53,6 +53,17 @@ class UserService(BaseService[User]):
             return self.repository.update(user.id, update_data)
         return None
 
+    def update_location_by_region_district(self, telegram_id: int, region: str, district: str) -> Optional[User]:
+        """Update user location by region and district names"""
+        user = self.get_by_telegram_id(telegram_id)
+        if user:
+            update_data = {
+                "region": region,
+                "district": district
+            }
+            return self.repository.update(user.id, update_data)
+        return None
+
     def update_language(self, telegram_id: int, language: str) -> Optional[User]:
         user = self.get_by_telegram_id(telegram_id)
         if user:
@@ -67,6 +78,14 @@ class UserService(BaseService[User]):
 
     def update_last_activity(self, telegram_id: int):
         return self.repository.update_last_activity(telegram_id)
+
+    def complete_registration(self, telegram_id: int) -> Optional[User]:
+        """Mark user registration as complete"""
+        user = self.get_by_telegram_id(telegram_id)
+        if user:
+            # Update registration status if needed
+            return self.repository.update(user.id, {"registration_completed": True})
+        return None
 
     def search_users_by_location(self, latitude: float, longitude: float, 
                                 radius_km: float = 10) -> List[User]:

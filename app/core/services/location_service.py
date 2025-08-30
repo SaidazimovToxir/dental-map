@@ -146,6 +146,34 @@ class LocationService(BaseService):
         except Exception as e:
             logger.error(f"Error getting location info: {e}")
             return None
+
+    def validate_coordinates(self, latitude: float, longitude: float) -> bool:
+        """
+        Validate if coordinates are within Uzbekistan
+        
+        Args:
+            latitude: Latitude coordinate
+            longitude: Longitude coordinate
+        
+        Returns:
+            True if coordinates are valid for Uzbekistan
+        """
+        try:
+            # Uzbekistan boundaries (approximate)
+            # North: 45.6° N, South: 37.2° N
+            # East: 73.8° E, West: 56.0° E
+            
+            if not (-90 <= latitude <= 90) or not (-180 <= longitude <= 180):
+                return False
+            
+            # Check if within Uzbekistan boundaries
+            if 37.2 <= latitude <= 45.6 and 56.0 <= longitude <= 73.8:
+                return True
+            
+            return False
+        except Exception as e:
+            logger.error(f"Error validating coordinates: {e}")
+            return False
     
     def get_region_by_coordinates(self, latitude: float, longitude: float) -> Optional[Dict]:
         """

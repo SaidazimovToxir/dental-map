@@ -11,6 +11,16 @@ class UserTextsUz:
 
 Quyidagi tugmalardan birini tanlang:"""
 
+    def get_name_request_message(self) -> str:
+        return f"""{Emojis.PROFILE} <b>Ismingizni kiriting</b>
+
+Iltimos, ismingizni to'liq kiriting. Bu ma'lumot qabulga yozilish va stomatologlar bilan bog'lanish uchun kerak."""
+
+    def get_invalid_name_message(self) -> str:
+        return f"""{Emojis.ERROR} <b>Noto'g'ri ism</b>
+
+Iltimos, ismingizni to'g'ri kiriting (kamida 2 ta harf)."""
+
     def get_phone_request_message(self) -> str:
         return f"""{Emojis.PHONE} <b>Telefon raqamingizni taqdim eting</b>
 
