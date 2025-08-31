@@ -8,6 +8,7 @@ from app.presentation.texts.uzbek.admin_texts import AdminTextsUz
 from app.core.services import UserService, DentistService, AppointmentService, PaymentService
 from app.core.utils.constants import Emojis
 from app.core.utils.helpers import format_datetime
+from app.config.bot_config import bot
 
 
 class AdminStatisticsHandler(AdminAuthHandler):
@@ -330,3 +331,28 @@ class AdminStatisticsHandler(AdminAuthHandler):
         keyboard.add(back_btn)
         
         return keyboard
+
+
+# Statistics callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('admin_stats_'))
+def handle_statistics_menu_wrapper(call):
+    handler = AdminStatisticsHandler()
+    handler.handle_statistics_menu(call)
+
+# User stats callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('stats_users'))
+def handle_user_stats_wrapper(call):
+    handler = AdminStatisticsHandler()
+    handler.handle_user_stats(call)
+
+# Dentist stats callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('stats_dentists'))
+def handle_dentist_stats_wrapper(call):
+    handler = AdminStatisticsHandler()
+    handler.handle_dentist_stats(call)
+
+# Appointment stats callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('stats_appointments'))
+def handle_appointment_stats_wrapper(call):
+    handler = AdminStatisticsHandler()
+    handler.handle_appointment_stats(call)

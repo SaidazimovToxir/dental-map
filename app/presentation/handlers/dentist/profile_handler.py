@@ -3,6 +3,7 @@ from app.config.database import get_db_session
 from app.presentation.handlers.base_handler import BaseHandler
 from app.core.services import DentistService
 from app.core.utils.constants import Emojis
+from app.config.bot_config import bot
 
 
 class DentistProfileHandler(BaseHandler):
@@ -300,3 +301,16 @@ class DentistProfileHandler(BaseHandler):
         cancel_btn = types.InlineKeyboardButton("❌ Bekor qilish", callback_data="dentist_profile")
         keyboard.add(cancel_btn)
         return keyboard
+
+
+# Dentist profile command
+@bot.message_handler(commands=['dentist_profile'])
+def handle_dentist_profile_command(message):
+    handler = DentistProfileHandler()
+    handler.handle_dentist_profile(message)
+
+# Dentist edit profile callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_edit_'))
+def handle_dentist_edit_profile_wrapper(call):
+    handler = DentistProfileHandler()
+    handler.handle_edit_profile(call)

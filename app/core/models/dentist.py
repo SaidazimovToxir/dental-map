@@ -14,6 +14,7 @@ class DentistTypeEnum(enum.Enum):
     MEN = "men"  # Erkaklar stomatologi
     WOMEN = "women"  # Ayollar stomatologi
     CHILDREN = "children"  # Bolalar stomatologi
+    GENERAL = "general"   # Umumiy stomatolog  ✅ qo‘shildi
 
 
 class DentistStatusEnum(enum.Enum):
@@ -28,7 +29,7 @@ class DentistStatusEnum(enum.Enum):
 class WorkingHoursEnum(enum.Enum):
     """Ish vaqti turi"""
     REGULAR = "regular"  # Oddiy (kun davomida)
-    FULL_TIME = "24_7"  # 24/7
+    FULL_TIME = "hours"  # 24/7
 
 
 class Dentist(BaseModel):
@@ -50,18 +51,11 @@ class Dentist(BaseModel):
         nullable=True,
         comment="Telegram username"
     )
-    
-    # Shaxsiy ma'lumotlar
-    first_name = Column(
-        String(100), 
+
+    full_name = Column(
+        String(200),
         nullable=False,
-        comment="Ism"
-    )
-    
-    last_name = Column(
-        String(100), 
-        nullable=False,
-        comment="Familiya"
+        comment="To‘liq ism"
     )
     
     phone_number = Column(
@@ -285,11 +279,6 @@ class Dentist(BaseModel):
     )
     
     @property
-    def full_name(self):
-        """To'liq ism"""
-        return f"{self.first_name} {self.last_name}"
-    
-    @property
     def display_name(self):
         """Ko'rsatish uchun ism"""
         if self.username:
@@ -318,7 +307,8 @@ class Dentist(BaseModel):
             DentistTypeEnum.ALL: "Umumiy stomatolog",
             DentistTypeEnum.MEN: "Erkaklar stomatologi",
             DentistTypeEnum.WOMEN: "Ayollar stomatologi",
-            DentistTypeEnum.CHILDREN: "Bolalar stomatologi"
+            DentistTypeEnum.CHILDREN: "Bolalar stomatologi",
+            DentistTypeEnum.GENERAL: "Umumiy stomatolog"
         }
         return specializations.get(self.specialization, "Noma'lum")
     

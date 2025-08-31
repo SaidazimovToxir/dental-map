@@ -8,6 +8,7 @@ from app.presentation.texts.uzbek.admin_texts import AdminTextsUz
 from app.core.services import UserService, AppointmentService
 from app.core.utils.constants import Emojis
 from app.core.utils.helpers import format_datetime, paginate_list
+from app.config.bot_config import bot
 
 
 class UserManagementHandler(AdminAuthHandler):
@@ -407,3 +408,26 @@ class UserManagementHandler(AdminAuthHandler):
         
         keyboard.add(confirm_btn, cancel_btn)
         return keyboard
+
+# User management callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('admin_users_'))
+def handle_user_management_wrapper(call):
+    handler = UserManagementHandler()
+    handler.handle_user_management(call)
+
+# View user callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('view_user_'))
+def handle_view_user_wrapper(call):
+    handler = UserManagementHandler()
+    handler.handle_view_user(call)
+
+# Block/unblock user callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('block_user_'))
+def handle_block_user_wrapper(call):
+    handler = UserManagementHandler()
+    handler.handle_block_user(call)
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith('unblock_user_'))
+def handle_unblock_user_wrapper(call):
+    handler = UserManagementHandler()
+    handler.handle_unblock_user(call)

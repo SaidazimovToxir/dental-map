@@ -10,6 +10,7 @@ from app.core.services import UserService, DentistService, AppointmentService, P
 from app.core.utils.constants import Emojis
 from app.core.utils.logger import get_logger
 from app.core.utils.helpers import format_datetime
+from app.config.bot_config import bot
 
 logger = get_logger(__name__)
 
@@ -335,3 +336,27 @@ class ExportHandler(AdminAuthHandler):
         keyboard.add(reviews_btn)
         
         return keyboard
+
+# Export callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('admin_export_'))
+def handle_export_menu_wrapper(call):
+    handler = ExportHandler()
+    handler.handle_export_menu(call)
+
+# Export users callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('export_users'))
+def handle_export_users_wrapper(call):
+    handler = ExportHandler()
+    handler.handle_export_users(call)
+
+# Export dentists callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('export_dentists'))
+def handle_export_dentists_wrapper(call):
+    handler = ExportHandler()
+    handler.handle_export_dentists(call)
+
+# Export appointments callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('export_appointments'))
+def handle_export_appointments_wrapper(call):
+    handler = ExportHandler()
+    handler.handle_export_appointments(call)

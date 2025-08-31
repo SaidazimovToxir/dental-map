@@ -281,3 +281,16 @@ class UserTextsRu:
 <b>Телефон:</b> {details.get('phone')}
 
 Данные верны?"""
+
+    def get_user_profile_message(self, name: str, phone: str, location: str, 
+                                gender: str, registration_date: str) -> str:
+        gender_text = "Мужчина" if gender == "male" else "Женщина"
+        return f"""{Emojis.PROFILE} <b>Мой профиль</b>
+
+👤 <b>Имя и фамилия:</b> {name}
+📞 <b>Телефон:</b> {phone}
+📍 <b>Локация:</b> {location}
+👫 <b>Пол:</b> {gender_text}
+📅 <b>Дата регистрации:</b> {registration_date}
+
+Используйте кнопки ниже для редактирования профиля или изменения настроек."""

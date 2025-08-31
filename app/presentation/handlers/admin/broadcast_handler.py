@@ -265,3 +265,23 @@ class BroadcastHandler(AdminAuthHandler):
         keyboard.add(cancel_btn)
         
         return keyboard
+
+
+# Broadcast callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('admin_broadcast_'))
+def handle_broadcast_menu_wrapper(call):
+    handler = BroadcastHandler()
+    handler.handle_broadcast_menu(call)
+
+# Broadcast type selection callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('broadcast_type_'))
+def handle_broadcast_type_wrapper(call):
+    handler = BroadcastHandler()
+    handler.handle_broadcast_type_selection(call)
+
+# State-based message input for broadcast
+@bot.message_handler(func=lambda msg: msg.content_type == 'text' and 
+                    BroadcastHandler().check_user_state(msg.from_user.id, 'awaiting_broadcast_message'))
+def handle_broadcast_message_input_wrapper(message):
+    handler = BroadcastHandler()
+    handler.handle_broadcast_message_input(message)

@@ -11,6 +11,7 @@ from app.core.utils.enums import UserStateEnum, GenderEnum
 from app.core.utils.constants import Emojis
 from app.core.utils.validators import PhoneValidator
 from app.core.utils.helpers import format_datetime
+from app.config.bot_config import bot
 
 
 class ProfileHandler(BaseHandler):
@@ -417,7 +418,6 @@ class ProfileHandler(BaseHandler):
                 phone=user.phone_number or "Kiritilmagan",
                 location=f"{user.region or 'Noma\'lum'}, {user.district or 'Noma\'lum'}",
                 gender=user.gender.value if user.gender else "Kiritilmagan",
-                age_range=user.age_range or "Kiritilmagan",
                 registration_date=format_datetime(user.created_at, 'date')
             )
             
@@ -479,3 +479,22 @@ class ProfileHandler(BaseHandler):
         keyboard.add(back_btn)
         
         return keyboard
+
+
+@bot.message_handler(commands=['profile'])
+def handle_profile_command(message):
+    handler = ProfileHandler()
+    handler.handle_user_profile(message)
+
+# Profile button from main keyboard
+@bot.message_handler(func=lambda msg: msg.text and "👤" in msg.text and 
+                    ("Profilim" in msg.text or "Профиль" in msg.text))
+def handle_profile_button(message):
+    handler = ProfileHandler()
+    handler.handle_user_profile(message)
+
+# Edit profile callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('edit_profile_'))
+def handle_edit_profile_wrapper(call):
+    handler = ProfileHandler()
+    handler.handle_edit_profile(call)

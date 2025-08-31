@@ -284,14 +284,13 @@ Ma'lumotlar to'g'rimi?"""
 
 # Profile related messages
     def get_user_profile_message(self, name: str, phone: str, location: str, 
-                                gender: str, age_range: str, registration_date: str) -> str:
+                                gender: str, registration_date: str) -> str:
         return f"""{Emojis.PROFILE} <b>Mening profilim</b>
 
 👤 <b>Ism-familiya:</b> {name}
 📞 <b>Telefon:</b> {phone}
 📍 <b>Lokatsiya:</b> {location}
 👫 <b>Jins:</b> {gender}
-🎂 <b>Yosh:</b> {age_range}
 📅 <b>Ro'yxatdan o'tgan:</b> {registration_date}
 
 Profilingizni tahrirlash yoki sozlamalarni o'zgartirish uchun quyidagi tugmalardan foydalaning."""

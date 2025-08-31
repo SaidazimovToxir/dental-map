@@ -6,6 +6,7 @@ from app.core.repositories.notification_repository import NotificationRepository
 from app.core.models.notification import (
     Notification, NotificationTypeEnum, NotificationStatusEnum, NotificationTargetEnum
 )
+from app.config.bot_config import bot
 
 class NotificationService(BaseService[Notification]):
     def __init__(self, db: Session):

@@ -9,6 +9,13 @@ class DentistService(BaseService[Dentist]):
         self.repository = DentistRepository(db)
         super().__init__(db, self.repository)
 
+    def create_dentist(self, dentist_data: Dict[str, Any]) -> Dentist:
+        dentist_data["status"] = DentistStatusEnum.PENDING
+        if "telegram_username" in dentist_data:
+            dentist_data["username"] = dentist_data.pop("telegram_username")
+        return self.repository.create(dentist_data)
+
+
     def create_dentist_application(self, telegram_id: int, first_name: str, last_name: str,
                                   phone_number: str, clinic_name: str, clinic_address: str,
                                   latitude: float, longitude: float, region: str, district: str,

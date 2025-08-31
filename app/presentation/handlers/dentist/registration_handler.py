@@ -1,3 +1,4 @@
+from calendar import c
 from telebot import types
 from app.config.database import get_db_session
 from app.presentation.handlers.base_handler import BaseHandler
@@ -11,6 +12,7 @@ from app.core.utils.enums import UserStateEnum
 from app.core.utils.constants import Emojis
 from app.core.utils.validators import PhoneValidator
 import json
+from app.config.bot_config import bot
 
 
 class DentistRegistrationHandler(BaseHandler):
@@ -50,7 +52,7 @@ class DentistRegistrationHandler(BaseHandler):
                 self.send_message(
                     chat_id=message.chat.id,
                     text=self._get_dentist_welcome_message(),
-                    reply_markup=self.language_keyboard.get_language_keyboard()
+                    reply_markup=self._get_dentist_language_keyboard()
                 )
                 
                 self.log_user_action(message.from_user.id, "DENTIST_REGISTRATION_STARTED")
@@ -61,7 +63,7 @@ class DentistRegistrationHandler(BaseHandler):
     def handle_dentist_language_selection(self, call: types.CallbackQuery):
         """Handle language selection for dentist"""
         try:
-            language = call.data.split('_')[1]  # lang_uz or lang_ru
+            language = call.data.split('_')[2]  # lang_uz or lang_ru
             
             self.update_user_data(call.from_user.id, 'language', language)
             
@@ -73,7 +75,7 @@ class DentistRegistrationHandler(BaseHandler):
             self.edit_message(
                 chat_id=call.message.chat.id,
                 message_id=call.message.message_id,
-                text=texts.get_dentist_name_request_message(),
+                text="👨‍⚕️ To'liq ism va familiyangizni kiriting:\n\n(Masalan: Dr. Aliyev Jasur Anvarovich)",
                 reply_markup=None
             )
 
@@ -130,14 +132,14 @@ class DentistRegistrationHandler(BaseHandler):
             else:
                 return
             
-            if not PhoneValidator.validate_phone(phone_number):
+            if not PhoneValidator.validate_uzbek_phone(phone_number):
                 self.send_message(
                     chat_id=message.chat.id,
                     text="❌ Noto'g'ri telefon raqami"
                 )
                 return
             
-            formatted_phone = PhoneValidator.format_phone(phone_number)
+            formatted_phone = PhoneValidator.format_uzbek_phone(phone_number)
             self.update_user_data(message.from_user.id, 'phone_number', formatted_phone)
             
             self.set_user_state(message.from_user.id, UserStateEnum.DENTIST_AWAITING_SPECIALIZATION.value)
@@ -349,7 +351,7 @@ class DentistRegistrationHandler(BaseHandler):
 
     def handle_working_hours_selection(self, call: types.CallbackQuery):
         try:
-            working_type = call.data.split('_')[2]  # working_hours_regular
+            working_type = call.data.split('_')[1]  # working_hours_regular
             self.update_user_data(call.from_user.id, 'working_hours_type', working_type)
             
             if working_type == 'regular':
@@ -443,6 +445,10 @@ class DentistRegistrationHandler(BaseHandler):
                     'services': user_data['services']
                 }
                 
+                
+                print('--------------------------------------------')
+                print(dentist_data)
+                print('--------------------------------------------')
                 dentist = dentist_service.create_dentist(dentist_data)
                 
                 self.clear_user_state(user_id)
@@ -529,3 +535,143 @@ Tilni tanlang:"""
             keyboard.add(types.InlineKeyboardButton(text, callback_data=callback))
         
         return keyboard
+
+    def _get_dentist_language_keyboard(self):
+        """Get language selection keyboard for dentist registration"""
+        keyboard = types.InlineKeyboardMarkup(row_width=2)
+        
+        uz_btn = types.InlineKeyboardButton(
+            "🇺🇿 O'zbekcha", 
+            callback_data="reg_dentist_uz" 
+        )
+        
+        ru_btn = types.InlineKeyboardButton(
+            "🇷🇺 Русский", 
+            callback_data="reg_dentist_ru" 
+        )
+        
+        keyboard.add(uz_btn, ru_btn)
+        return keyboard
+
+dentist_handler = DentistRegistrationHandler()
+
+# 1. Dentist registration start command
+@bot.message_handler(commands=['dentist_register'])
+def handle_dentist_register_command(message):
+    # handler = DentistRegistrationHandler()
+    dentist_handler.handle_start_dentist_registration(message)
+
+# 2. Dentist language selection (dentist_lang_ pattern bilan)
+@bot.callback_query_handler(func=lambda call: call.data.startswith('reg_dentist_'))
+def handle_dentist_language_selection_wrapper(call):
+    # handler = DentistRegistrationHandler()
+    dentist_handler.handle_dentist_language_selection(call)
+
+@bot.message_handler(func=lambda msg: msg.contact and 
+                    DentistRegistrationHandler().check_user_state(msg.from_user.id, 
+                    UserStateEnum.DENTIST_AWAITING_PHONE.value))
+def handle_dentist_contact_wrapper(message):
+    # handler = DentistRegistrationHandler()
+    dentist_handler.handle_dentist_phone_input(message)
+
+@bot.message_handler(func=lambda msg: msg.location and 
+                    DentistRegistrationHandler().check_user_state(msg.from_user.id, 
+                    UserStateEnum.DENTIST_AWAITING_LOCATION.value))
+def handle_dentist_location_wrapper(message):
+    # handler = DentistRegistrationHandler()
+    dentist_handler.handle_gps_location_input(message)
+
+# 3. Dentist specialization selection (spec_ callbacks)
+@bot.callback_query_handler(func=lambda call: call.data.startswith('spec_'))
+def handle_specialization_selection_wrapper(call):
+    # handler = DentistRegistrationHandler()
+    dentist_handler.handle_specialization_selection(call)
+
+# 4. Working hours selection (working_hours_ callbacks)
+@bot.callback_query_handler(func=lambda call: call.data.startswith('working_hours_'))
+def handle_working_hours_selection_wrapper(call):
+    # handler = DentistRegistrationHandler()
+    dentist_handler.handle_working_hours_selection(call)
+
+# 5. Location selection callbacks
+@bot.callback_query_handler(func=lambda call: call.data in ['request_gps_location', 'manual_location_selection'])
+def handle_location_selection_wrapper(call):
+    # handler = DentistRegistrationHandler()
+    dentist_handler.handle_location_selection(call)
+
+# 6. Region selection callbacks (for manual location)
+@bot.callback_query_handler(func=lambda call: call.data.startswith('region_') and len(call.data.split('_')) == 2)
+def handle_dentist_region_selection_wrapper(call):
+    # handler = DentistRegistrationHandler()
+    dentist_handler.handle_region_selection(call)
+
+# 7. District selection callbacks (for manual location) 
+@bot.callback_query_handler(func=lambda call: call.data.startswith('district_') and len(call.data.split('_')) == 3)
+def handle_dentist_district_selection_wrapper(call):
+    # handler = DentistRegistrationHandler()
+    dentist_handler.handle_district_selection(call)
+
+# ======= STATE-BASED MESSAGE HANDLERS =======
+
+# 8. Dentist name input (text messages)
+@bot.message_handler(func=lambda message: message.content_type == 'text' and 
+                    DentistRegistrationHandler().check_user_state(message.from_user.id, UserStateEnum.DENTIST_AWAITING_NAME.value))
+def handle_dentist_name_input_wrapper(message):
+    # handler = DentistRegistrationHandler()
+    dentist_handler.handle_dentist_name_input(message)
+
+# 9. Dentist phone input (text messages)
+@bot.message_handler(func=lambda message: message.content_type == 'text' and 
+                    DentistRegistrationHandler().check_user_state(message.from_user.id, UserStateEnum.DENTIST_AWAITING_PHONE.value))
+def handle_dentist_phone_text_wrapper(message):
+    handler = DentistRegistrationHandler()
+    handler.handle_dentist_phone_input(message)
+
+# 10. Dentist phone input (contact sharing)
+@bot.message_handler(func=lambda message: message.contact and 
+                    DentistRegistrationHandler().check_user_state(message.from_user.id, UserStateEnum.DENTIST_AWAITING_PHONE.value))
+def handle_dentist_contact_wrapper(message):
+    handler = DentistRegistrationHandler()
+    handler.handle_dentist_phone_input(message)
+
+# 11. Experience years input (text messages)
+@bot.message_handler(func=lambda message: message.content_type == 'text' and 
+                    DentistRegistrationHandler().check_user_state(message.from_user.id, UserStateEnum.DENTIST_AWAITING_EXPERIENCE.value))
+def handle_dentist_experience_input_wrapper(message):
+    handler = DentistRegistrationHandler()
+    handler.handle_experience_input(message)
+
+# 12. Clinic name input (text messages)
+@bot.message_handler(func=lambda message: message.content_type == 'text' and 
+                    DentistRegistrationHandler().check_user_state(message.from_user.id, UserStateEnum.DENTIST_AWAITING_CLINIC_NAME.value))
+def handle_dentist_clinic_name_input_wrapper(message):
+    handler = DentistRegistrationHandler()
+    handler.handle_clinic_name_input(message)
+
+# 13. Clinic address input (text messages)
+@bot.message_handler(func=lambda message: message.content_type == 'text' and 
+                    DentistRegistrationHandler().check_user_state(message.from_user.id, UserStateEnum.DENTIST_AWAITING_CLINIC_ADDRESS.value))
+def handle_dentist_clinic_address_input_wrapper(message):
+    handler = DentistRegistrationHandler()
+    handler.handle_clinic_address_input(message)
+
+# 14. GPS location sharing (location messages)
+@bot.message_handler(func=lambda message: message.location and 
+                    DentistRegistrationHandler().check_user_state(message.from_user.id, UserStateEnum.DENTIST_AWAITING_LOCATION.value))
+def handle_dentist_gps_location_wrapper(message):
+    handler = DentistRegistrationHandler()
+    handler.handle_gps_location_input(message)
+
+# 15. Work schedule input (text messages)
+@bot.message_handler(func=lambda message: message.content_type == 'text' and 
+                    DentistRegistrationHandler().check_user_state(message.from_user.id, UserStateEnum.DENTIST_AWAITING_SCHEDULE.value))
+def handle_dentist_schedule_input_wrapper(message):
+    handler = DentistRegistrationHandler()
+    handler.handle_schedule_input(message)
+
+# 16. Services input (text messages)
+@bot.message_handler(func=lambda message: message.content_type == 'text' and 
+                    DentistRegistrationHandler().check_user_state(message.from_user.id, UserStateEnum.DENTIST_AWAITING_SERVICES.value))
+def handle_dentist_services_input_wrapper(message):
+    handler = DentistRegistrationHandler()
+    handler.handle_services_input(message)

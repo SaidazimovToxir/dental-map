@@ -8,6 +8,7 @@ from app.core.services import ReviewService, AppointmentService
 from app.core.models.appointment import AppointmentStatusEnum
 from app.core.utils.enums import UserStateEnum
 from app.core.utils.constants import Emojis
+from app.config.bot_config import bot
 
 class ReviewHandler(BaseHandler):
     def __init__(self):
@@ -379,3 +380,22 @@ class ReviewHandler(BaseHandler):
         keyboard.add(back_btn)
         
         return keyboard
+
+# Review command
+@bot.message_handler(commands=['review'])
+def handle_review_command(message):
+    handler = ReviewHandler()
+    handler.handle_start_review(message)
+
+# Review rating callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('review_rating_'))
+def handle_review_rating_wrapper(call):
+    handler = ReviewHandler()
+    handler.handle_rating_selection(call)
+
+# Review text input (state-based)
+@bot.message_handler(func=lambda msg: msg.content_type == 'text' and 
+                    ReviewHandler().check_user_state(msg.from_user.id, 'awaiting_review'))
+def handle_review_text_wrapper(message):
+    handler = ReviewHandler()
+    handler.handle_review_text_input(message)

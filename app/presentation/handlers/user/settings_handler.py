@@ -6,6 +6,7 @@ from app.presentation.texts.uzbek.user_texts import UserTextsUz
 from app.presentation.texts.russian.user_texts import UserTextsRu
 from app.core.services import UserService
 from app.core.utils.constants import Emojis
+from app.config.bot_config import bot
 
 
 class SettingsHandler(BaseHandler):
@@ -252,7 +253,7 @@ class SettingsHandler(BaseHandler):
         try:
             texts = self.texts_uz if user.language == 'uz' else self.texts_ru
             
-            settings_text = texts.get_settings_message()
+            settings_text = texts.get_settings_message('uz')
             
             if message_id:
                 self.edit_message(
@@ -489,3 +490,22 @@ class SettingsHandler(BaseHandler):
         keyboard.add(self._get_back_to_settings_keyboard(language).keyboard[0][0])
         
         return keyboard
+
+# Settings command
+@bot.message_handler(commands=['settings'])
+def handle_settings_command(message):
+    handler = SettingsHandler()
+    handler.handle_settings(message)
+
+# Settings button from main keyboard
+@bot.message_handler(func=lambda msg: msg.text and "⚙️" in msg.text and 
+                    ("Sozlamalar" in msg.text or "Настройки" in msg.text))
+def handle_settings_button(message):
+    handler = SettingsHandler()
+    handler.handle_settings(message)
+
+# Settings action callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('settings_'))
+def handle_settings_callback_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_settings_callback(call)

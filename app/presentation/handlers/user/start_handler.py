@@ -418,13 +418,38 @@ def handle_language_selection_wrapper(call):
 
 @bot.message_handler(content_types=['contact'])
 def handle_contact_wrapper(message):
-    handler = StartHandler()
-    handler.handle_phone_contact(message)
+    # User state aniqlanadi
+    state = StartHandler().get_user_state(message.from_user.id)
+
+    if state == UserStateEnum.AWAITING_PHONE.value:
+        # Oddiy user uchun
+        handler = StartHandler()
+        handler.handle_phone_contact(message)
+    elif state == UserStateEnum.DENTIST_AWAITING_PHONE.value:
+        # Dentist uchun
+        from app.presentation.handlers.dentist.registration_handler import DentistRegistrationHandler
+        dentist_handler = DentistRegistrationHandler()
+        dentist_handler.handle_dentist_phone_input(message)
+    else:
+        print(f"🔍 DEBUG: Contact kelib tushdi, lekin state {state}, handler topilmadi")
+
 
 @bot.message_handler(content_types=['location'])
 def handle_location_wrapper(message):
-    handler = StartHandler()
-    handler.handle_location_sharing(message)
+    # User state aniqlanadi
+    state = StartHandler().get_user_state(message.from_user.id)
+
+    if state == UserStateEnum.AWAITING_LOCATION.value:
+        # Bu oddiy user uchun
+        handler = StartHandler()
+        handler.handle_location_sharing(message)
+    elif state == UserStateEnum.DENTIST_AWAITING_LOCATION.value:
+        # Bu dentist uchun
+        from app.presentation.handlers.dentist.registration_handler import DentistRegistrationHandler
+        dentist_handler = DentistRegistrationHandler()
+        dentist_handler.handle_gps_location_input(message)
+    else:
+        print(f"🔍 DEBUG: Location kelib tushdi, lekin state {state}, handler topilmadi")
 
 # Text message handler for state-based processing
 @bot.message_handler(func=lambda message: message.content_type == 'text' and 

@@ -182,7 +182,7 @@ class DentistSearchHandler(BaseHandler):
                 user = self.get_user_from_callback(call, db)
                 
                 # Parse dentist ID
-                dentist_id = int(call.data.split('_')[1])  # dentist_123
+                dentist_id = int(call.data.split('_')[2])  # dentist_123
                 
                 dentist_service = DentistService(db)
                 dentist = dentist_service.get_by_id(dentist_id)

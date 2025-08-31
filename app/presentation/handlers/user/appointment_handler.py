@@ -10,6 +10,7 @@ from app.core.models.appointment import AppointmentTypeEnum
 from app.core.utils.enums import UserStateEnum
 from app.core.utils.constants import CallbackPrefix, Emojis
 from app.core.utils.helpers import format_datetime, generate_appointment_slots
+from app.config.bot_config import bot
 
 class AppointmentHandler(BaseHandler):
     def __init__(self):
@@ -425,3 +426,21 @@ class AppointmentHandler(BaseHandler):
         
         keyboard.add(cancel_btn)
         return keyboard
+
+# Book appointment callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('book_appointment_'))
+def handle_book_appointment_wrapper(call):
+    handler = AppointmentHandler()
+    handler.handle_book_appointment(call)
+
+# Appointment confirmation callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('confirm_appointment_'))
+def handle_confirm_appointment_wrapper(call):
+    handler = AppointmentHandler()
+    handler.handle_confirm_appointment(call)
+
+# Cancel appointment callbacks  
+@bot.callback_query_handler(func=lambda call: call.data.startswith('cancel_appointment_'))
+def handle_cancel_appointment_wrapper(call):
+    handler = AppointmentHandler()
+    handler.handle_cancel_appointment(call)

@@ -308,3 +308,24 @@ class MyAppointmentsHandler(BaseHandler):
             return review is not None
         except:
             return False
+
+from app.config.bot_config import bot
+
+# My appointments command
+@bot.message_handler(commands=['appointments'])
+def handle_appointments_command(message):
+    handler = MyAppointmentsHandler()
+    handler.handle_my_appointments(message)
+
+# My appointments button from main keyboard
+@bot.message_handler(func=lambda msg: msg.text and "📅" in msg.text and 
+                    ("Qabullarim" in msg.text or "Мои записи" in msg.text))
+def handle_appointments_button(message):
+    handler = MyAppointmentsHandler()
+    handler.handle_my_appointments(message)
+
+# Appointment action callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('my_appointment_'))
+def handle_my_appointment_action_wrapper(call):
+    handler = MyAppointmentsHandler()
+    handler.handle_appointment_action(call)

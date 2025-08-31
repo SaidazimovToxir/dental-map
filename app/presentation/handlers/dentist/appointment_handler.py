@@ -6,6 +6,7 @@ from app.core.services import DentistService, AppointmentService, NotificationSe
 from app.core.models.appointment import AppointmentStatusEnum
 from app.core.utils.constants import Emojis
 from app.core.utils.helpers import format_datetime
+from app.config.bot_config import bot
 
 
 class DentistAppointmentHandler(BaseHandler):
@@ -510,3 +511,22 @@ Kerakli bo'limni tanlang:"""
         back_btn = types.InlineKeyboardButton("🔙 Qabullar", callback_data="dentist_appointments")
         keyboard.add(back_btn)
         return keyboard
+
+
+# Dentist appointments command
+@bot.message_handler(commands=['dentist_appointments'])
+def handle_dentist_appointments_command(message):
+    handler = DentistAppointmentHandler()
+    handler.handle_dentist_appointments(message)
+
+# Dentist appointment callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_appointment_'))
+def handle_dentist_appointments_callback_wrapper(call):
+    handler = DentistAppointmentHandler()
+    handler.handle_dentist_appointments_callback(call)
+
+# Confirm appointment callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('confirm_dentist_appointment_'))
+def handle_confirm_dentist_appointment_wrapper(call):
+    handler = DentistAppointmentHandler()
+    handler.handle_confirm_appointment(call)

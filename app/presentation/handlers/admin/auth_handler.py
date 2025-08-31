@@ -7,6 +7,7 @@ from app.presentation.texts.russian.admin_texts import AdminTextsRu
 from app.core.services import AdminService
 from app.core.utils.enums import AdminStateEnum
 from app.core.utils.constants import Emojis
+from app.config.bot_config import bot
 
 class AdminAuthHandler(BaseHandler):
     def __init__(self):
@@ -179,3 +180,15 @@ class AdminAuthHandler(BaseHandler):
             'send_broadcasts': admin.can_send_broadcasts,
             'moderate_reviews': admin.can_moderate_reviews
         }
+
+# Admin command
+@bot.message_handler(commands=['admin'])
+def handle_admin_command(message):
+    handler = AdminAuthHandler()
+    handler.handle_admin_start(message)
+
+# Admin help command
+@bot.message_handler(commands=['admin_help'])
+def handle_admin_help_command(message):
+    handler = AdminAuthHandler()
+    handler.handle_admin_help(message)

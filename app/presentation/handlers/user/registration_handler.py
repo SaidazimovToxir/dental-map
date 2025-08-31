@@ -427,3 +427,46 @@ class RegistrationHandler(BaseHandler):
 
         except Exception as e:
             self.handle_error(e, call.from_user.id, "back_to_regions")
+
+# Region selection callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('region_'))
+def handle_region_selection_wrapper(call):
+    handler = RegistrationHandler()
+    handler.handle_region_selection(call)
+
+# District selection callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('district_'))
+def handle_district_selection_wrapper(call):
+    handler = RegistrationHandler()
+    handler.handle_district_selection(call)
+
+# Manual location selection
+@bot.callback_query_handler(func=lambda call: call.data == "manual_location_selection")
+def handle_manual_location_selection_wrapper(call):
+    handler = RegistrationHandler()
+    handler.handle_manual_location_selection(call)
+
+# Back to regions
+@bot.callback_query_handler(func=lambda call: call.data == "back_to_regions")
+def handle_back_to_regions_wrapper(call):
+    handler = RegistrationHandler()
+    handler.handle_back_to_regions(call)
+
+# Restart registration
+@bot.callback_query_handler(func=lambda call: call.data == "restart_registration")
+def handle_restart_registration_wrapper(call):
+    handler = RegistrationHandler()
+    handler.handle_registration_restart(call)
+
+# State-based handlers for registration
+@bot.message_handler(func=lambda msg: msg.content_type == 'text' and 
+                    RegistrationHandler().check_user_state(msg.from_user.id, 'awaiting_phone'))
+def handle_registration_phone_wrapper(message):
+    handler = RegistrationHandler()
+    handler.handle_phone_number_input(message)
+
+@bot.message_handler(func=lambda msg: msg.content_type == 'text' and 
+                    RegistrationHandler().check_user_state(msg.from_user.id, 'awaiting_location'))
+def handle_registration_location_wrapper(message):
+    handler = RegistrationHandler()
+    handler.handle_location_received(message)

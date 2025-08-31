@@ -8,6 +8,7 @@ from app.core.services import DentistService, NotificationService
 from app.core.models.dentist import DentistStatusEnum
 from app.core.utils.constants import Emojis
 from app.core.utils.helpers import format_datetime, paginate_list
+from app.config.bot_config import bot
 
 class DentistManagementHandler(AdminAuthHandler):
     def __init__(self):
@@ -381,3 +382,26 @@ class DentistManagementHandler(AdminAuthHandler):
         keyboard.add(cancel_btn)
         
         return keyboard
+
+# Dentist management callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('admin_dentists_'))
+def handle_dentist_management_wrapper(call):
+    handler = DentistManagementHandler()
+    handler.handle_dentist_management(call)
+
+# Approve/reject dentist callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('approve_dentist_'))
+def handle_approve_dentist_wrapper(call):
+    handler = DentistManagementHandler()
+    handler.handle_approve_dentist(call)
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith('reject_dentist_'))
+def handle_reject_dentist_wrapper(call):
+    handler = DentistManagementHandler()
+    handler.handle_reject_dentist(call)
+
+# View dentist callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('view_dentist_'))
+def handle_view_dentist_wrapper(call):
+    handler = DentistManagementHandler()
+    handler.handle_view_dentist(call)

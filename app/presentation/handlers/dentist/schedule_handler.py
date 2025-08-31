@@ -6,6 +6,7 @@ from app.core.services import DentistService, ScheduleService
 from app.core.utils.constants import Emojis
 from app.core.utils.helpers import format_date, format_time
 import json
+from app.config.bot_config import bot
 
 
 class DentistScheduleHandler(BaseHandler):
@@ -346,3 +347,22 @@ class DentistScheduleHandler(BaseHandler):
         back_btn = types.InlineKeyboardButton("🔙 Jadvalgа", callback_data="dentist_schedule")
         keyboard.add(back_btn)
         return keyboard
+
+
+# Dentist schedule command
+@bot.message_handler(commands=['schedule'])
+def handle_dentist_schedule_command(message):
+    handler = DentistScheduleHandler()
+    handler.handle_dentist_schedule(message)
+
+# Dentist schedule callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('schedule_'))
+def handle_dentist_schedule_callback_wrapper(call):
+    handler = DentistScheduleHandler()
+    handler.handle_dentist_schedule_callback(call)
+
+# Add schedule callbacks
+@bot.callback_query_handler(func=lambda call: call.data.startswith('add_schedule_'))
+def handle_add_schedule_wrapper(call):
+    handler = DentistScheduleHandler()
+    handler.handle_add_schedule(call)

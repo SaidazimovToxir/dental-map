@@ -6,6 +6,7 @@ class GenderEnum(Enum):
     OTHER = "other"
 
 class UserStateEnum(Enum):
+    # User states
     IDLE = "idle"
     AWAITING_LANGUAGE = "awaiting_language"
     AWAITING_NAME = "awaiting_name"
@@ -19,6 +20,19 @@ class UserStateEnum(Enum):
     AWAITING_COMPLAINT = "awaiting_complaint"
     AWAITING_REVIEW = "awaiting_review"
     EDITING_PROFILE = "editing_profile"
+    
+    # Dentist registration states
+    DENTIST_REGISTRATION = "dentist_registration"
+    DENTIST_AWAITING_NAME = "dentist_awaiting_name"
+    DENTIST_AWAITING_PHONE = "dentist_awaiting_phone"
+    DENTIST_AWAITING_SPECIALIZATION = "dentist_awaiting_specialization"
+    DENTIST_AWAITING_EXPERIENCE = "dentist_awaiting_experience"
+    DENTIST_AWAITING_CLINIC_NAME = "dentist_awaiting_clinic_name"
+    DENTIST_AWAITING_CLINIC_ADDRESS = "dentist_awaiting_clinic_address"
+    DENTIST_AWAITING_LOCATION = "dentist_awaiting_location"
+    DENTIST_AWAITING_WORKING_HOURS = "dentist_awaiting_working_hours"
+    DENTIST_AWAITING_SCHEDULE = "dentist_awaiting_schedule"
+    DENTIST_AWAITING_SERVICES = "dentist_awaiting_services"
 
 class DentistStateEnum(Enum):
     IDLE = "idle"

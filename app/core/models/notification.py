@@ -1,7 +1,7 @@
 """
 Notification (Bildirishnoma) model
 """
-from sqlalchemy import Column, String, Integer, DateTime, Text, ForeignKey, Boolean, JSON
+from sqlalchemy import BigInteger, Column, String, Integer, DateTime, Text, ForeignKey, Boolean, JSON
 from sqlalchemy.orm import relationship
 from .base import BaseModel
 from datetime import datetime
@@ -17,6 +17,7 @@ class NotificationTypeEnum(enum.Enum):
     PAYMENT_REMINDER = "payment_reminder"  # To'lov eslatmasi
     PAYMENT_SUCCESS = "payment_success"  # To'lov muvaffaqiyatli
     PAYMENT_FAILED = "payment_failed"  # To'lov muvaffaqiyatsiz
+    DENTIST_PENDING = "dentist_pending"  # Stomatolog arizasi kutilmoqda
     DENTIST_APPROVED = "dentist_approved"  # Stomatolog tasdiqlandi
     DENTIST_REJECTED = "dentist_rejected"  # Stomatolog rad etildi
     REVIEW_RECEIVED = "review_received"  # Yangi sharh keldi
@@ -49,7 +50,7 @@ class Notification(BaseModel):
     
     # Foreign keys (ixtiyoriy)
     user_id = Column(
-        Integer, 
+        BigInteger, 
         ForeignKey("users.id", ondelete="CASCADE"), 
         nullable=True,
         index=True,
@@ -57,7 +58,7 @@ class Notification(BaseModel):
     )
     
     dentist_id = Column(
-        Integer, 
+        BigInteger, 
         ForeignKey("dentists.id", ondelete="CASCADE"), 
         nullable=True,
         index=True,
@@ -65,7 +66,7 @@ class Notification(BaseModel):
     )
     
     appointment_id = Column(
-        Integer, 
+        BigInteger, 
         ForeignKey("appointments.id", ondelete="CASCADE"), 
         nullable=True,
         comment="Qabul ID (agar qabul bilan bog'liq bo'lsa)"
