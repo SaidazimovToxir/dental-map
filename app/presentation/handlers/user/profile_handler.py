@@ -498,3 +498,33 @@ def handle_profile_button(message):
 def handle_edit_profile_wrapper(call):
     handler = ProfileHandler()
     handler.handle_edit_profile(call)
+
+# Edit name
+@bot.callback_query_handler(func=lambda call: call.data == "edit_name")
+def handle_edit_name_wrapper(call):
+    handler = ProfileHandler()
+    handler.handle_edit_name(call)
+
+# Edit phone
+@bot.callback_query_handler(func=lambda call: call.data == "edit_phone")
+def handle_edit_phone_wrapper(call):
+    handler = ProfileHandler()
+    handler.handle_edit_phone(call)
+
+# Edit location
+@bot.callback_query_handler(func=lambda call: call.data == "edit_location")
+def handle_edit_location_wrapper(call):
+    handler = ProfileHandler()
+    handler.handle_edit_location(call)
+
+# Edit age
+@bot.callback_query_handler(func=lambda call: call.data == "edit_age")
+def handle_edit_age_wrapper(call):
+    handler = ProfileHandler()
+    handler.handle_edit_age(call)
+
+# Edit gender
+@bot.callback_query_handler(func=lambda call: call.data == "edit_gender")  
+def handle_edit_gender_wrapper(call):
+    handler = ProfileHandler()
+    handler.handle_edit_gender(call)

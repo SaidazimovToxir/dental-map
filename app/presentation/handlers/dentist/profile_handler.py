@@ -309,7 +309,13 @@ def handle_dentist_profile_command(message):
     handler = DentistProfileHandler()
     handler.handle_dentist_profile(message)
 
-# Dentist edit profile callbacks
+# Dentist profile callback
+@bot.callback_query_handler(func=lambda call: call.data == "dentist_profile")
+def handle_dentist_profile_callback_wrapper(call):
+    handler = DentistProfileHandler()
+    handler.handle_dentist_profile_callback(call)
+
+# Edit dentist profile
 @bot.callback_query_handler(func=lambda call: call.data.startswith('dentist_edit_'))
 def handle_dentist_edit_profile_wrapper(call):
     handler = DentistProfileHandler()

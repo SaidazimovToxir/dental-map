@@ -513,8 +513,8 @@ Kerakli bo'limni tanlang:"""
         return keyboard
 
 
-# Dentist appointments command
-@bot.message_handler(commands=['dentist_appointments'])
+# Dentist appointments command  
+@bot.message_handler(commands=['dentist_appointments', 'my_patients'])
 def handle_dentist_appointments_command(message):
     handler = DentistAppointmentHandler()
     handler.handle_dentist_appointments(message)
@@ -525,8 +525,26 @@ def handle_dentist_appointments_callback_wrapper(call):
     handler = DentistAppointmentHandler()
     handler.handle_dentist_appointments_callback(call)
 
+# Confirm patient appointment
+@bot.callback_query_handler(func=lambda call: call.data.startswith('confirm_patient_'))
+def handle_confirm_patient_appointment_wrapper(call):
+    handler = DentistAppointmentHandler()
+    handler.handle_confirm_appointment(call)
+
 # Confirm appointment callbacks
 @bot.callback_query_handler(func=lambda call: call.data.startswith('confirm_dentist_appointment_'))
 def handle_confirm_dentist_appointment_wrapper(call):
     handler = DentistAppointmentHandler()
     handler.handle_confirm_appointment(call)
+
+# Cancel patient appointment
+@bot.callback_query_handler(func=lambda call: call.data.startswith('cancel_patient_'))
+def handle_cancel_patient_appointment_wrapper(call):
+    handler = DentistAppointmentHandler()
+    handler.handle_cancel_appointment(call)
+
+# Complete appointment
+@bot.callback_query_handler(func=lambda call: call.data.startswith('complete_appointment_'))
+def handle_complete_appointment_wrapper(call):
+    handler = DentistAppointmentHandler()
+    handler.handle_complete_appointment(call)

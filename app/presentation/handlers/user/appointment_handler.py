@@ -427,20 +427,32 @@ class AppointmentHandler(BaseHandler):
         keyboard.add(cancel_btn)
         return keyboard
 
-# Book appointment callbacks
+# Book appointment
 @bot.callback_query_handler(func=lambda call: call.data.startswith('book_appointment_'))
 def handle_book_appointment_wrapper(call):
     handler = AppointmentHandler()
     handler.handle_book_appointment(call)
 
-# Appointment confirmation callbacks
-@bot.callback_query_handler(func=lambda call: call.data.startswith('confirm_appointment_'))
-def handle_confirm_appointment_wrapper(call):
+# Select appointment time
+@bot.callback_query_handler(func=lambda call: call.data.startswith('select_time_'))
+def handle_select_time_wrapper(call):
     handler = AppointmentHandler()
-    handler.handle_confirm_appointment(call)
+    handler.handle_select_time(call)
 
-# Cancel appointment callbacks  
-@bot.callback_query_handler(func=lambda call: call.data.startswith('cancel_appointment_'))
-def handle_cancel_appointment_wrapper(call):
+# Select appointment date
+@bot.callback_query_handler(func=lambda call: call.data.startswith('select_date_'))
+def handle_select_date_wrapper(call):
     handler = AppointmentHandler()
-    handler.handle_cancel_appointment(call)
+    handler.handle_select_date(call)
+
+# Confirm appointment booking
+@bot.callback_query_handler(func=lambda call: call.data.startswith('confirm_booking_'))
+def handle_confirm_booking_wrapper(call):
+    handler = AppointmentHandler()
+    handler.handle_confirm_booking(call)
+
+# Cancel appointment booking
+@bot.callback_query_handler(func=lambda call: call.data.startswith('cancel_booking_'))
+def handle_cancel_booking_wrapper(call):
+    handler = AppointmentHandler()
+    handler.handle_cancel_booking(call)

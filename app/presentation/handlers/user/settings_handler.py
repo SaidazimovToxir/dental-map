@@ -47,7 +47,7 @@ class SettingsHandler(BaseHandler):
                     chat_id=call.message.chat.id,
                     message_id=call.message.message_id,
                     text=texts.get_language_change_message(),
-                    reply_markup=self.language_keyboard.get_language_keyboard()
+                    reply_markup=self.language_keyboard.get_language_change_keyboard(user.language)
                 )
 
         except Exception as e:
@@ -497,15 +497,83 @@ def handle_settings_command(message):
     handler = SettingsHandler()
     handler.handle_settings(message)
 
-# Settings button from main keyboard
+# Settings button from main keyboard  
 @bot.message_handler(func=lambda msg: msg.text and "⚙️" in msg.text and 
                     ("Sozlamalar" in msg.text or "Настройки" in msg.text))
 def handle_settings_button(message):
     handler = SettingsHandler()
     handler.handle_settings(message)
 
-# Settings action callbacks
-@bot.callback_query_handler(func=lambda call: call.data.startswith('settings_'))
-def handle_settings_callback_wrapper(call):
+# Language change settings
+@bot.callback_query_handler(func=lambda call: call.data == "change_language_settings")
+def handle_language_change_request_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_language_change_request(call)
+
+# Notification settings
+@bot.callback_query_handler(func=lambda call: call.data == "notification_settings")
+def handle_notification_settings_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_notification_settings(call)
+
+# Privacy settings
+@bot.callback_query_handler(func=lambda call: call.data == "privacy_settings")
+def handle_privacy_settings_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_privacy_settings(call)
+
+# About bot
+@bot.callback_query_handler(func=lambda call: call.data == "about_bot")
+def handle_about_bot_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_about_bot(call)
+
+# Help settings
+@bot.callback_query_handler(func=lambda call: call.data == "help_settings")
+def handle_help_settings_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_help_settings(call)
+
+# Contact support
+@bot.callback_query_handler(func=lambda call: call.data == "contact_support")
+def handle_contact_support_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_contact_support(call)
+
+# Back to user settings
+@bot.callback_query_handler(func=lambda call: call.data == "user_settings")
+def handle_user_settings_wrapper(call):
     handler = SettingsHandler()
     handler.handle_settings_callback(call)
+
+# Notification toggles
+@bot.callback_query_handler(func=lambda call: call.data == "toggle_appointment_reminders")
+def handle_toggle_appointment_reminders_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_toggle_appointment_reminders(call)
+
+@bot.callback_query_handler(func=lambda call: call.data == "toggle_dentist_updates")
+def handle_toggle_dentist_updates_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_toggle_dentist_updates(call)
+
+@bot.callback_query_handler(func=lambda call: call.data == "toggle_system_news")
+def handle_toggle_system_news_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_toggle_system_news(call)
+
+# Privacy toggles
+@bot.callback_query_handler(func=lambda call: call.data == "privacy_show_profile_to_dentists")
+def handle_privacy_show_profile_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_privacy_show_profile(call)
+
+@bot.callback_query_handler(func=lambda call: call.data == "privacy_allow_review_replies")
+def handle_privacy_allow_replies_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_privacy_allow_replies(call)
+
+@bot.callback_query_handler(func=lambda call: call.data == "privacy_share_location_with_dentists")
+def handle_privacy_share_location_wrapper(call):
+    handler = SettingsHandler()
+    handler.handle_privacy_share_location(call)

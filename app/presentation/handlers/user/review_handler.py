@@ -399,3 +399,28 @@ def handle_review_rating_wrapper(call):
 def handle_review_text_wrapper(message):
     handler = ReviewHandler()
     handler.handle_review_text_input(message)
+
+    # Start review process
+@bot.callback_query_handler(func=lambda call: call.data.startswith('start_review_'))
+def handle_start_review_wrapper(call):
+    handler = ReviewHandler()
+    handler.handle_start_review(call)
+
+# Rating selection (1-5 stars)
+@bot.callback_query_handler(func=lambda call: call.data.startswith('rate_') and call.data.split('_')[1].isdigit())
+def handle_rating_selection_wrapper(call):
+    handler = ReviewHandler()
+    handler.handle_rating_selection(call)
+
+# Review text input (state-based)
+@bot.message_handler(func=lambda msg: msg.content_type == 'text' and 
+                    ReviewHandler().check_user_state(msg.from_user.id, UserStateEnum.AWAITING_REVIEW.value))
+def handle_review_text_input_wrapper(message):
+    handler = ReviewHandler()
+    handler.handle_review_text_input(message)
+
+# Submit review
+@bot.callback_query_handler(func=lambda call: call.data.startswith('submit_review_'))
+def handle_submit_review_wrapper(call):
+    handler = ReviewHandler()
+    handler.handle_submit_review(call)

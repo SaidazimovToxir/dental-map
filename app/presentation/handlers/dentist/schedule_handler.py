@@ -350,7 +350,7 @@ class DentistScheduleHandler(BaseHandler):
 
 
 # Dentist schedule command
-@bot.message_handler(commands=['schedule'])
+@bot.message_handler(commands=['schedule', 'my_schedule'])
 def handle_dentist_schedule_command(message):
     handler = DentistScheduleHandler()
     handler.handle_dentist_schedule(message)
@@ -361,8 +361,20 @@ def handle_dentist_schedule_callback_wrapper(call):
     handler = DentistScheduleHandler()
     handler.handle_dentist_schedule_callback(call)
 
-# Add schedule callbacks
+# Add schedule
 @bot.callback_query_handler(func=lambda call: call.data.startswith('add_schedule_'))
 def handle_add_schedule_wrapper(call):
     handler = DentistScheduleHandler()
     handler.handle_add_schedule(call)
+
+# Edit schedule  
+@bot.callback_query_handler(func=lambda call: call.data.startswith('edit_schedule_'))
+def handle_edit_schedule_wrapper(call):
+    handler = DentistScheduleHandler()
+    handler.handle_edit_schedule(call)
+
+# Delete schedule
+@bot.callback_query_handler(func=lambda call: call.data.startswith('delete_schedule_'))
+def handle_delete_schedule_wrapper(call):
+    handler = DentistScheduleHandler()
+    handler.handle_delete_schedule(call)

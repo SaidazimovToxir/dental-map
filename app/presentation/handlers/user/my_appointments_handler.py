@@ -309,23 +309,45 @@ class MyAppointmentsHandler(BaseHandler):
         except:
             return False
 
-from app.config.bot_config import bot
-
 # My appointments command
-@bot.message_handler(commands=['appointments'])
-def handle_appointments_command(message):
+@bot.message_handler(commands=['appointments', 'my_appointments'])
+def handle_my_appointments_command(message):
     handler = MyAppointmentsHandler()
     handler.handle_my_appointments(message)
 
 # My appointments button from main keyboard
 @bot.message_handler(func=lambda msg: msg.text and "📅" in msg.text and 
                     ("Qabullarim" in msg.text or "Мои записи" in msg.text))
-def handle_appointments_button(message):
+def handle_my_appointments_button(message):
     handler = MyAppointmentsHandler()
     handler.handle_my_appointments(message)
 
-# Appointment action callbacks
-@bot.callback_query_handler(func=lambda call: call.data.startswith('my_appointment_'))
-def handle_my_appointment_action_wrapper(call):
+# My appointments callback
+@bot.callback_query_handler(func=lambda call: call.data == "my_appointments")
+def handle_my_appointments_callback_wrapper(call):
     handler = MyAppointmentsHandler()
-    handler.handle_appointment_action(call)
+    handler.handle_my_appointments_callback(call)
+
+# View appointment details
+@bot.callback_query_handler(func=lambda call: call.data.startswith('view_appointment_'))
+def handle_view_appointment_wrapper(call):
+    handler = MyAppointmentsHandler()
+    handler.handle_view_appointment(call)
+
+# Cancel appointment
+@bot.callback_query_handler(func=lambda call: call.data.startswith('cancel_my_appointment_'))
+def handle_cancel_my_appointment_wrapper(call):
+    handler = MyAppointmentsHandler()
+    handler.handle_cancel_appointment(call)
+
+# Reschedule appointment
+@bot.callback_query_handler(func=lambda call: call.data.startswith('reschedule_appointment_'))
+def handle_reschedule_appointment_wrapper(call):
+    handler = MyAppointmentsHandler()
+    handler.handle_reschedule_appointment(call)
+
+# Rate dentist after appointment
+@bot.callback_query_handler(func=lambda call: call.data.startswith('rate_dentist_'))
+def handle_rate_dentist_wrapper(call):
+    handler = MyAppointmentsHandler()
+    handler.handle_rate_dentist(call)

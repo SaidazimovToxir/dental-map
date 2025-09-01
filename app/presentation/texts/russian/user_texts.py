@@ -211,6 +211,44 @@ class UserTextsRu:
 
 Попробуйте позже."""
 
+    def get_support_contact_message(self) -> str:
+        return f"""📞 <b>Служба поддержки</b>
+
+Если у вас есть вопросы или обращения, вы можете связаться с нами следующими способами:
+
+📞 <b>Телефон:</b> +998 90 123 45 67  
+✉️ <b>Email:</b> support@dentalmap.uz  
+💬 <b>Telegram:</b> @dentalmap_support  
+
+🕐 <b>Время работы:</b> 09:00 - 18:00 (Пн-Пт)  
+
+Ваше обращение очень важно для нас!"""
+
+    def get_about_bot_message(self) -> str:
+        return f"""ℹ️ <b>О боте Dental Map</b>
+
+<b>Версия:</b> 1.0.0
+<b>Запущен:</b> 2024 год
+
+<b>Возможности:</b>
+🔍 Поиск ближайших стоматологов
+📅 Онлайн-запись на приём  
+⭐ Система отзывов и рейтингов
+🔔 Автоматические напоминания
+📍 Поиск по локации
+
+<b>Разработчик:</b> Dental Map Team
+<b>Авторские права:</b> © 2024 Dental Map
+
+Бот создан для того, чтобы упростить поиск стоматологических услуг."""
+
+
+    def get_language_change_message(self) -> str:
+        return f"""🌐 <b>Смена языка</b>
+
+Выберите новый язык:"""
+
+
     # Dentist-related messages
     def get_dentist_info_message(self, name: str, specialization: str, experience: int, 
                                 rating: float, review_count: int, clinic: str, address: str) -> str:
