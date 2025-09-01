@@ -78,6 +78,8 @@ def send_broadcast_notification(notification: Notification) -> Dict[str, int]:
         
     return results
 
+# app/infrastructure/notifications/notification_sender.py da o'zgartirilishi kerak
+
 def _get_target_telegram_id(notification: Notification) -> Optional[int]:
     """Get target Telegram ID from notification"""
     if notification.target_type == NotificationTargetEnum.USER and notification.user_id:
@@ -87,11 +89,87 @@ def _get_target_telegram_id(notification: Notification) -> Optional[int]:
         return _get_dentist_telegram_id(notification.dentist_id)
     
     elif notification.target_type == NotificationTargetEnum.ADMIN:
-        # Send to all admins or monitoring group
-        from app.config.settings import settings
-        return settings.telegram.monitoring_group_id
+        # Agar specific admin ID berilgan bo'lsa, shu adminga yuborish
+        if notification.extra_data and 'admin_id' in notification.extra_data:
+            return _get_admin_telegram_id(notification.extra_data['admin_id'])
+        else:
+            # Agar specific admin yo'q bo'lsa, monitoring gruppaga yuborish
+            from app.config.settings import settings
+            return settings.telegram.monitoring_group_id
     
     return None
+
+def _get_admin_telegram_id(admin_id: int) -> Optional[int]:
+    """Get admin's Telegram ID"""
+    try:
+        from app.config.database import get_db_session
+        from app.core.repositories.admin_repository import AdminRepository
+        
+        with get_db_session() as db:
+            admin_repo = AdminRepository(db)
+            admin = admin_repo.get_by_id(admin_id)
+            return admin.telegram_id if admin else None
+            
+    except Exception as e:
+        logger.error(f"Error getting admin telegram_id for admin {admin_id}: {e}")
+        return None
+
+def _get_target_telegram_id(notification: Notification) -> Optional[int]:
+    """Get target Telegram ID from notification"""
+    if notification.target_type == NotificationTargetEnum.USER and notification.user_id:
+        return _get_user_telegram_id(notification.user_id)
+    
+    elif notification.target_type == NotificationTargetEnum.DENTIST and notification.dentist_id:
+        return _get_dentist_telegram_id(notification.dentist_id)
+    
+    elif notification.target_type == NotificationTargetEnum.ADMIN:
+        # Agar specific admin ID berilgan bo'lsa
+        if notification.extra_data and 'admin_id' in notification.extra_data:
+            return _get_admin_telegram_id(notification.extra_data['admin_id'])
+        else:
+            # Monitoring gruppaga yuborish
+            from app.config.settings import settings
+            return settings.telegram.monitoring_group_id
+    
+    return None
+
+# Agar barcha adminlarga yuborish kerak bo'lsa (broadcast)
+def send_admin_broadcast_notification(notification: Notification) -> Dict[str, int]:
+    """Send notification to all active admins"""
+    results = {"sent": 0, "failed": 0}
+    
+    try:
+        from app.config.database import get_db_session
+        from app.core.repositories.admin_repository import AdminRepository
+        
+        with get_db_session() as db:
+            admin_repo = AdminRepository(db)
+            active_admins = admin_repo.get_active_admins()
+            
+            message = f"<b>{notification.title}</b>\n\n{notification.message}"
+            reply_markup = _build_inline_keyboard(notification.extra_data)
+            
+            for admin in active_admins:
+                try:
+                    bot.send_message(
+                        chat_id=admin.telegram_id,
+                        text=message,
+                        parse_mode='HTML',
+                        reply_markup=reply_markup,
+                        disable_web_page_preview=True
+                    )
+                    results["sent"] += 1
+                    
+                except Exception as e:
+                    logger.error(f"Error sending to admin {admin.id}: {e}")
+                    results["failed"] += 1
+        
+        logger.info(f"Admin broadcast notification {notification.id}: {results['sent']} sent, {results['failed']} failed")
+        
+    except Exception as e:
+        logger.error(f"Error in admin broadcast notification {notification.id}: {e}")
+    
+    return results
 
 def _get_user_telegram_id(user_id: int) -> Optional[int]:
     """Get user's Telegram ID"""

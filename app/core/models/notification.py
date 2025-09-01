@@ -14,6 +14,7 @@ class NotificationTypeEnum(enum.Enum):
     APPOINTMENT_REMINDER = "appointment_reminder"  # Qabul eslatmasi
     APPOINTMENT_CONFIRMED = "appointment_confirmed"  # Qabul tasdiqlandi
     APPOINTMENT_CANCELLED = "appointment_cancelled"  # Qabul bekor qilindi
+    ADMIN_NOTIFICATION = "admin_notification"
     PAYMENT_REMINDER = "payment_reminder"  # To'lov eslatmasi
     PAYMENT_SUCCESS = "payment_success"  # To'lov muvaffaqiyatli
     PAYMENT_FAILED = "payment_failed"  # To'lov muvaffaqiyatsiz

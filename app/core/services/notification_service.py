@@ -146,6 +146,243 @@ class NotificationService(BaseService[Notification]):
             extra_data={"created_by_admin": admin_id}
         )
 
+    # app/core/services/notification_service.py ga qo'shish yoki o'zgartirish
+
+    def notify_admins_new_dentist(self, dentist) -> List[Notification]:
+        """Har bir adminga alohida notification yaratish va yuborish"""
+        try:
+            from app.core.repositories.admin_repository import AdminRepository
+            
+            admin_repo = AdminRepository(self.db)
+            active_admins = admin_repo.get_active_admins()
+            
+            notifications = []
+            
+            # Har bir adminga individual notification yaratish
+            for admin in active_admins:
+                # Adminning manage_dentists ruxsati tekshirish
+                if hasattr(admin, 'can_manage_dentists') and admin.can_manage_dentists:
+                    title = "Yangi stomatolog arizasi"
+                    message = (
+                        f"🦷 Yangi stomatolog ro'yxatdan o'tdi:\n\n"
+                        f"👨‍⚕️ Ism: {dentist.full_name}\n"
+                        f"🏥 Klinika: {dentist.clinic_name}\n"
+                        f"📞 Telefon: {dentist.phone_number}\n"
+                        f"🆔 ID: {dentist.id}\n\n"
+                        f"Admin panelidan tasdiqlash yoki rad etish mumkin.\n\n"
+                        f"Tasdiqlash: /admin_approve_{dentist.id}\n"
+                        f"Rad etish: /admin_reject_{dentist.id}"
+                    )
+                    
+                    notification = self.create_notification(
+                        title=title,
+                        message=message,
+                        notification_type=NotificationTypeEnum.SYSTEM,
+                        target_type=NotificationTargetEnum.ADMIN,
+                        extra_data={
+                            "dentist_id": dentist.id,
+                            "admin_id": admin.id,  # ❗ Bu muhim: specific admin ID
+                            "action_required": "dentist_approval",
+                            "buttons": [
+                                {
+                                    "text": "✅ Tasdiqlash",
+                                    "callback_data": f"admin_approve_{dentist.id}"
+                                },
+                                {
+                                    "text": "❌ Rad etish", 
+                                    "callback_data": f"admin_reject_{dentist.id}"
+                                }
+                            ]
+                        },
+                        language=admin.language if hasattr(admin, 'language') else "uz"
+                    )
+                    
+                    notifications.append(notification)
+            
+            # Agar hech qanday admin manage_dentists ga ega bo'lmasa, barcha adminlarga yuborish
+            if not notifications:
+                for admin in active_admins:
+                    title = "Yangi stomatolog arizasi"
+                    message = (
+                        f"🦷 Yangi stomatolog ro'yxatdan o'tdi:\n\n"
+                        f"👨‍⚕️ Ism: {dentist.full_name}\n"
+                        f"🏥 Klinika: {dentist.clinic_name}\n"
+                        f"📞 Telefon: {dentist.phone_number}\n"
+                        f"🆔 ID: {dentist.id}\n\n"
+                        f"Tasdiqlash kerak."
+                    )
+                    
+                    notification = self.create_notification(
+                        title=title,
+                        message=message,
+                        notification_type=NotificationTypeEnum.SYSTEM,
+                        target_type=NotificationTargetEnum.ADMIN,
+                        extra_data={
+                            "dentist_id": dentist.id,
+                            "admin_id": admin.id,  # ❗ Bu muhim: specific admin ID
+                            "action_required": "dentist_approval"
+                        },
+                        language=admin.language if hasattr(admin, 'language') else "uz"
+                    )
+                    
+                    notifications.append(notification)
+            
+            return notifications
+        
+        except Exception as e:
+            from app.config.bot_config import logger
+            logger.error(f"Error notifying admins about new dentist: {e}")
+            return []
+
+    # Qo'shimcha: Faqat bitta adminga notification yuborish
+    def notify_specific_admin(self, admin_id: int, title: str, message: str, 
+                            extra_data: dict = None) -> Notification:
+        """Specific adminga notification yuborish"""
+        return self.create_notification(
+            title=title,
+            message=message,
+            notification_type=NotificationTypeEnum.SYSTEM,
+            target_type=NotificationTargetEnum.ADMIN,
+            extra_data={
+                "admin_id": admin_id,  # ❗ Specific admin ID
+                **(extra_data or {})
+            },
+            language="uz"
+        )
+
+        # app/core/services/notification_service.py ga quyidagi funksiyalarni qo'shing
+
+    # app/core/services/notification_service.py ga quyidagi funksiyalarni qo'shing
+# (import qismini ham tekshiring, NotificationTypeEnum va NotificationTargetEnum import qilingan bo'lishi kerak)
+
+    def send_instant_admin_notification(self, admin_id: int, title: str, message: str):
+        """Darhol admin ga notification yuborish (scheduler kutmasdan)"""
+        try:
+            from app.infrastructure.notifications.notification_sender import send_telegram_notification
+            from app.core.models.notification import NotificationTypeEnum, NotificationTargetEnum
+            
+            # Notification yaratish
+            notification = self.create_notification(
+                title=title,
+                message=message,
+                notification_type=NotificationTypeEnum.SYSTEM,
+                target_type=NotificationTargetEnum.ADMIN,
+                extra_data={"admin_id": admin_id},
+                language="uz"
+            )
+            
+            # Darhol yuborish
+            success = send_telegram_notification(notification)
+            
+            if success:
+                self.mark_as_sent(notification.id)
+            else:
+                self.mark_as_failed(notification.id, "Failed to send instant notification")
+                
+            return success
+            
+        except Exception as e:
+            from app.core.utils.logger import get_logger
+            logger = get_logger(__name__)
+            logger.error(f"Error sending instant admin notification: {e}")
+            return False
+
+    def refresh_notification(self, notification_id: int):
+        """Notification ni database dan qayta yuklash"""
+        try:
+            return self.get_by_id(notification_id)
+        except Exception as e:
+            from app.core.utils.logger import get_logger
+            logger = get_logger(__name__)
+            logger.error(f"Error refreshing notification {notification_id}: {e}")
+            return None
+
+    def check_notification_status(self, notification_id: int) -> str:
+        """Notification holati ni tekshirish"""
+        try:
+            notification = self.get_by_id(notification_id)
+            return notification.status.value if notification else "not_found"
+        except Exception as e:
+            from app.core.utils.logger import get_logger
+            logger = get_logger(__name__)
+            logger.error(f"Error checking notification status {notification_id}: {e}")
+            return "error"
+
+    def notify_admins_new_dentist(self, dentist) -> list:
+        """Adminlarga yangi doktor haqida notification yuborish"""
+        try:
+            from app.core.repositories.admin_repository import AdminRepository
+            from app.core.models.notification import NotificationTypeEnum, NotificationTargetEnum
+            
+            admin_repo = AdminRepository(self.db)
+            active_admins = admin_repo.get_active_admins()
+            
+            notifications = []
+            
+            for admin in active_admins:
+                # Admin permission tekshirish
+                has_permission = (
+                    hasattr(admin, 'can_manage_dentists') and admin.can_manage_dentists
+                ) or admin.is_super_admin
+                
+                if has_permission:
+                    title = "Yangi stomatolog arizasi"
+                    message = (
+                        f"🦷 Yangi stomatolog ro'yxatdan o'tdi:\n\n"
+                        f"👨‍⚕️ Ism: {dentist.full_name}\n"
+                        f"🏥 Klinika: {dentist.clinic_name}\n"
+                        f"📞 Telefon: {dentist.phone_number}\n"
+                        f"🆔 ID: {dentist.id}\n\n"
+                        f"Admin panelidan tasdiqlash yoki rad etish mumkin.\n\n"
+                        f"Tasdiqlash: /admin_approve_{dentist.id}\n"
+                        f"Rad etish: /admin_reject_{dentist.id}"
+                    )
+                    
+                    notification = self.create_notification(
+                        title=title,
+                        message=message,
+                        notification_type=NotificationTypeEnum.SYSTEM,
+                        target_type=NotificationTargetEnum.ADMIN,
+                        extra_data={
+                            "dentist_id": dentist.id,
+                            "admin_id": admin.id,
+                            "action_required": "dentist_approval",
+                            "buttons": [
+                                {"text": "✅ Tasdiqlash", "callback_data": f"admin_approve_{dentist.id}"},
+                                {"text": "❌ Rad etish", "callback_data": f"admin_reject_{dentist.id}"}
+                            ]
+                        },
+                        language=getattr(admin, 'language', 'uz')
+                    )
+                    
+                    notifications.append(notification)
+            
+            # Fallback: Agar permission bor admin yo'q bo'lsa
+            if not notifications:
+                for admin in active_admins:
+                    notification = self.create_notification(
+                        title="Yangi stomatolog arizasi",
+                        message=(
+                            f"🦷 Yangi stomatolog: {dentist.full_name}\n"
+                            f"🏥 Klinika: {dentist.clinic_name}\n"
+                            f"🆔 ID: {dentist.id}\n\n"
+                            f"Tekshiring."
+                        ),
+                        notification_type=NotificationTypeEnum.SYSTEM,
+                        target_type=NotificationTargetEnum.ADMIN,
+                        extra_data={"dentist_id": dentist.id, "admin_id": admin.id},
+                        language=getattr(admin, 'language', 'uz')
+                    )
+                    notifications.append(notification)
+            
+            return notifications
+            
+        except Exception as e:
+            from app.core.utils.logger import get_logger
+            logger = get_logger(__name__)
+            logger.error(f"Error notifying admins about new dentist: {e}")
+            return []
+
     def get_pending_notifications(self) -> List[Notification]:
         return self.repository.get_pending_notifications()
 
